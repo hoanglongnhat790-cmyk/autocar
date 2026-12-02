@@ -33,7 +33,8 @@ use App\Controllers\AccountController;
 
 $router = new Router();
 
-$router->get('/', [CarController::class, 'index']);
+$router->get('/', [CarController::class, 'home']);
+$router->get('/xe', [CarController::class, 'index']);
 $router->get('/car/detail', [CarController::class, 'detail']);
 $router->post('/booking/store', [BookingController::class, 'store']);
 $router->get('/bookings', [BookingController::class, 'index']);
