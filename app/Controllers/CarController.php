@@ -29,6 +29,14 @@ class CarController extends Controller {
         ]);
     }
 
+    public function home(): void {
+        $featured = $this->carModel->getFeatured(8);
+        $this->view('home/index', [
+            'title'    => 'Trang chủ - AutoCar',
+            'featured' => $featured
+        ]);
+    }
+
     public function detail(): void {
         $id = (int)($_GET['id'] ?? 0);
         $car = $this->carModel->findById($id);

@@ -66,6 +66,13 @@ class CarModel {
         return $stmt->fetchAll();
     }
 
+    public function getFeatured(int $limit = 8): array {
+        $stmt = $this->db->prepare("SELECT * FROM cars WHERE status = 'available' ORDER BY trips DESC, rating DESC LIMIT :limit");
+        $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function findById(int $id): ?array {
         $stmt = $this->db->prepare("SELECT * FROM cars WHERE id = :id");
         $stmt->execute([':id' => $id]);

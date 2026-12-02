@@ -10,7 +10,7 @@
 
 <!-- Main Content Layout (Sidebar Bộ lọc + Danh sách xe) -->
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-  <form method="GET" action="<?= base_url('/') ?>" id="filter-form" class="flex flex-col lg:flex-row gap-8">
+  <form method="GET" action="<?= base_url('/xe') ?>" id="filter-form" class="flex flex-col lg:flex-row gap-8">
     
     <!-- SIDEBAR BỘ LỌC NÂNG CAO -->
     <aside class="w-full lg:w-80 shrink-0 bg-white p-6 rounded-2xl border border-slate-200 h-fit space-y-6 shadow-sm">
