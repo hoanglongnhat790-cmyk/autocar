@@ -1,4 +1,5 @@
 <?php
+<<<<<<< HEAD
 function env_value(string $key, mixed $default = null): mixed {
     $value = getenv($key);
     return $value === false ? $default : $value;
@@ -67,10 +68,19 @@ function customer_document_url(?string $path, int $customerId): string {
     return media_url($value);
 }
 
+=======
+function base_url(string $path = ''): string {
+    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
+    $base = ($scriptDir === '/') ? '' : rtrim($scriptDir, '/');
+    return $base . '/' . ltrim($path, '/');
+}
+
+>>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
 function format_vnd(int $amount): string {
     return number_format($amount, 0, ',', '.') . 'đ';
 }
 
+<<<<<<< HEAD
 function current_language(): string {
     return ($_SESSION['language'] ?? 'vi') === 'en' ? 'en' : 'vi';
 }
@@ -515,10 +525,13 @@ function format_exchange_rate(float $rate): string {
     return number_format($rate, 0, '.', ',');
 }
 
+=======
+>>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
 function e(?string $str): string {
     return htmlspecialchars($str ?? '', ENT_QUOTES, 'UTF-8');
 }
 
+<<<<<<< HEAD
 /** Định dạng ngày/tháng theo tiếng Việt, trả về "—" nếu rỗng. */
 function format_date(?string $date, string $format = 'd/m/Y H:i'): string {
     if (empty($date)) {
@@ -639,6 +652,8 @@ function flash(string $type, string $message): void {
 }
 
 /** Token CSRF cho các form quản trị. */
+=======
+>>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
 function csrf_token(): string {
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -647,6 +662,7 @@ function csrf_token(): string {
 }
 
 function csrf_field(): string {
+<<<<<<< HEAD
     return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
 }
 
@@ -671,4 +687,15 @@ function nav_active(string $path): string {
     return $isActive
         ? 'bg-white/10 text-white shadow-inner'
         : 'text-slate-300 hover:bg-white/5 hover:text-white';
+=======
+    return '<input type="hidden" name="_csrf_token" value="' . e(csrf_token()) . '">';
+}
+
+function current_user(): ?array {
+    return isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
+}
+
+function is_admin(): bool {
+    return (current_user()['role'] ?? null) === 'admin';
+>>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
 }

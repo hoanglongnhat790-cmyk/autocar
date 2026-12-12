@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 /* VietCar visual refresh — restrained editorial rental interface */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
@@ -426,4 +427,13 @@ html[data-theme="dark"] .home-benefit__icon{background:#12352b;color:#86efac}
   .home-benefit h3{margin:0 0 3px}
   .home-benefit p{font-size:12px}
   .home-benefits__link{margin:16px 0 0}
+=======
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+>>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
 }

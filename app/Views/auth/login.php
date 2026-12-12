@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div class="page-transition-surface w-full max-w-4xl grid md:grid-cols-2 bg-white rounded-3xl shadow-2xl overflow-hidden">
   <div class="hidden md:flex flex-col justify-between p-10 bg-slate-900 text-white relative overflow-hidden">
     <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl"></div>
@@ -85,5 +86,24 @@
       </a>
       <a href="<?= base_url('/register') ?>" class="text-emerald-600 hover:underline"><?= e(t('Tạo tài khoản khách hàng')) ?></a>
     </div>
+=======
+<div class="max-w-md mx-auto px-4 py-12">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7">
+    <h1 class="text-2xl font-extrabold text-slate-900">Đăng nhập</h1>
+    <p class="text-sm text-slate-500 mt-1 mb-6">Đăng nhập tài khoản VietCar của bạn.</p>
+    <form method="POST" action="<?= base_url('/login') ?>" class="space-y-4">
+      <?= csrf_field() ?>
+      <div>
+        <label class="block text-sm font-semibold mb-1">Email</label>
+        <input type="email" name="email" required autocomplete="email" class="w-full h-11 px-3 rounded-xl border border-slate-300">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold mb-1">Mật khẩu</label>
+        <input type="password" name="password" required autocomplete="current-password" class="w-full h-11 px-3 rounded-xl border border-slate-300">
+      </div>
+      <button class="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">Đăng nhập</button>
+    </form>
+    <p class="text-sm text-center text-slate-600 mt-5">Chưa có tài khoản? <a class="text-emerald-700 font-bold" href="<?= base_url('/register') ?>">Đăng ký</a></p>
+>>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
   </div>
 </div>

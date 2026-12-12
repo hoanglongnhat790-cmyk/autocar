@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Core\Controller;
+<<<<<<< HEAD
 use App\Models\CarColorModel;
 use App\Models\CarModel;
 use App\Models\CarVariantModel;
@@ -48,6 +49,40 @@ class CarController extends Controller {
             'filters'      => $filters,
             'colorOptions' => $this->colorModel->getActiveOptions(),
             'colorHexMap'  => $this->colorModel->getHexMap(),
+=======
+use App\Models\CarModel;
+
+class CarController extends Controller {
+    private CarModel $carModel;
+
+    public function __construct() {
+        $this->carModel = new CarModel();
+    }
+
+    public function index(): void {
+        $filters = [
+            'city'      => $_GET['city'] ?? 'all',
+            'category'  => $_GET['category'] ?? 'all',
+            'brands'    => $_GET['brands'] ?? [],
+            'fuel'      => $_GET['fuel'] ?? 'all',
+            'max_price' => isset($_GET['max_price']) ? (int)$_GET['max_price'] : 3000000,
+            'features'  => $_GET['features'] ?? [],
+        ];
+        
+        $cars = $this->carModel->getFiltered($filters);
+        $this->view('cars/index', [
+            'title'   => 'VietCar - Thuê Xe Tự Lái Toàn Quốc',
+            'cars'    => $cars,
+            'filters' => $filters
+        ]);
+    }
+
+    public function home(): void {
+        $featured = $this->carModel->getFeatured(8);
+        $this->view('home/index', [
+            'title'    => 'Trang chủ - AutoCar',
+            'featured' => $featured
+>>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
         ]);
     }
 
@@ -57,6 +92,7 @@ class CarController extends Controller {
         if (!$car) {
             $this->redirect('/');
         }
+<<<<<<< HEAD
         $bookingUnavailable = (string)($_SESSION['flash_booking_unavailable'] ?? '');
         unset($_SESSION['flash_booking_unavailable']);
         $customerId = (int)($_SESSION['customer_id'] ?? 0);
@@ -81,6 +117,11 @@ class CarController extends Controller {
             'isFavorite'     => in_array($id, $favoriteCarIds, true),
             'relatedCars'    => $this->carModel->getRelated($id, 3),
             'colorHexMap'    => $this->colorModel->getHexMap(),
+=======
+        $this->view('cars/detail', [
+            'title' => $car['name'] . ' - Đặt xe tự lái',
+            'car'   => $car
+>>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
         ]);
     }
 }

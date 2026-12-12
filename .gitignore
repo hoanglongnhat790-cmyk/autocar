@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /storage/private/*
 !/storage/private/.gitkeep
 /.env
@@ -5,3 +6,9 @@
 !/public/uploads/avatars/.htaccess
 /public/uploads/customers/*
 !/public/uploads/customers/.htaccess
+=======
+/vendor/
+/.phpunit.cache/
+/.phpunit.result.cache
+[Ds]store
+>>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
