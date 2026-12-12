@@ -1,0 +1,21 @@
+
+/* Admin interface */
+body.bg-slate-100{background:#f5f7f5!important;color:#1b2923!important;font-family:'DM Sans',sans-serif!important}
+#adminSidebar{background:#142b23!important;width:248px!important;box-shadow:none!important}
+#adminSidebar .h-16{height:76px!important;border-color:rgba(255,255,255,.09)!important}
+#adminSidebar a{border-radius:8px!important}
+#adminSidebar a:hover{background:rgba(255,255,255,.08)!important}
+#adminSidebar .bg-emerald-600{background:#236d51!important}
+#adminSidebar .text-slate-400{color:#9aaca3!important}
+#adminSidebar .text-slate-200{color:#e6eee9!important}
+body.bg-slate-100 .flex-1{min-width:0}
+body.bg-slate-100 header{background:#fff!important;border-color:#e4eae6!important;box-shadow:none!important}
+body.bg-slate-100 main{background:#f5f7f5}
+body.bg-slate-100 main .rounded-2xl,body.bg-slate-100 main .rounded-xl{border-radius:10px!important}
+body.bg-slate-100 main .shadow-sm,body.bg-slate-100 main .shadow-lg{box-shadow:0 5px 22px rgba(23,45,34,.045)!important}
+body.bg-slate-100 main .bg-white{background:#fff!important}
+body.bg-slate-100 main .border-slate-200{border-color:#e4eae6!important}
+body.bg-slate-100 main .bg-emerald-600{background:#236d51!important}
+body.bg-slate-100 main input,body.bg-slate-100 main select,body.bg-slate-100 main textarea{border-radius:8px!important;border-color:#dce4df!important}
+body.bg-slate-100 main input:focus,body.bg-slate-100 main select:focus,body.bg-slate-100 main textarea:focus{outline:3px solid rgba(35,109,81,.1)!important;border-color:#236d51!important}
+@media(max-width:1023px){#adminSidebar{width:260px!important}}

@@ -1,0 +1,253 @@
+html {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background-color: #0b1120 !important;
+  color: #e2e8f0 !important;
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] [class~="bg-white/90"],
+html[data-theme="dark"] [class~="bg-white/95"] {
+  background-color: #111827 !important;
+}
+
+html[data-theme="dark"] [class~="bg-slate-50"] {
+  background-color: #111827 !important;
+}
+
+html[data-theme="dark"] [class~="bg-slate-100"] {
+  background-color: #0f172a !important;
+}
+
+html[data-theme="dark"] [class~="bg-slate-200"],
+html[data-theme="dark"] [class~="bg-slate-300"] {
+  background-color: #1e293b !important;
+}
+
+html[data-theme="dark"] [class~="bg-slate-900"] {
+  background-color: #070b13 !important;
+}
+
+html[data-theme="dark"] [class~="bg-emerald-50"] {
+  background-color: #12352b !important;
+}
+
+html[data-theme="dark"] [class~="bg-amber-50"] {
+  background-color: #382b13 !important;
+}
+
+html[data-theme="dark"] [class~="bg-rose-50"] {
+  background-color: #3c1d2b !important;
+}
+
+html[data-theme="dark"] [class~="bg-sky-50"] {
+  background-color: #102b40 !important;
+}
+
+html[data-theme="dark"] [class~="bg-violet-50"] {
+  background-color: #2a1d43 !important;
+}
+
+html[data-theme="dark"] [class~="bg-indigo-50/60"],
+html[data-theme="dark"] [class~="bg-indigo-50"] {
+  background-color: #1e1b4b !important;
+}
+
+html[data-theme="dark"] [class~="bg-indigo-100"] {
+  background-color: #312e81 !important;
+}
+
+html[data-theme="dark"] [class~="text-slate-900"] {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] [class~="text-slate-800"],
+html[data-theme="dark"] [class~="text-slate-700"] {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] [class~="text-slate-600"],
+html[data-theme="dark"] [class~="text-slate-500"],
+html[data-theme="dark"] [class~="text-slate-400"] {
+  color: #a7b3c4 !important;
+}
+
+html[data-theme="dark"] [class~="text-emerald-800"],
+html[data-theme="dark"] [class~="text-emerald-700"] {
+  color: #86efac !important;
+}
+
+html[data-theme="dark"] [class~="text-amber-800"],
+html[data-theme="dark"] [class~="text-amber-700"] {
+  color: #fcd34d !important;
+}
+
+html[data-theme="dark"] [class~="text-rose-800"],
+html[data-theme="dark"] [class~="text-rose-700"] {
+  color: #fda4af !important;
+}
+
+html[data-theme="dark"] [class~="text-sky-800"],
+html[data-theme="dark"] [class~="text-sky-700"] {
+  color: #7dd3fc !important;
+}
+
+html[data-theme="dark"] [class~="text-violet-800"],
+html[data-theme="dark"] [class~="text-violet-700"] {
+  color: #c4b5fd !important;
+}
+
+html[data-theme="dark"] [class~="border-slate-50"],
+html[data-theme="dark"] [class~="border-slate-100"],
+html[data-theme="dark"] [class~="border-slate-200"],
+html[data-theme="dark"] [class~="border-slate-300"] {
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] [class~="border-emerald-200"] {
+  border-color: #166534 !important;
+}
+
+html[data-theme="dark"] [class~="border-amber-200"] {
+  border-color: #854d0e !important;
+}
+
+html[data-theme="dark"] [class~="border-rose-200"] {
+  border-color: #9f1239 !important;
+}
+
+html[data-theme="dark"] [class~="border-indigo-200"] {
+  border-color: #4338ca !important;
+}
+
+html[data-theme="dark"] [class~="text-indigo-700"] {
+  color: #c7d2fe !important;
+}
+
+html[data-theme="dark"] header[class~="bg-white"],
+html[data-theme="dark"] header[class~="bg-white/95"] {
+  background-color: rgba(15, 23, 42, .94) !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #0f172a !important;
+  color: #e2e8f0 !important;
+  border-color: #475569 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] footer {
+  background-color: #111827 !important;
+  border-color: #334155 !important;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  transition: transform 180ms ease, background-color 250ms ease, color 250ms ease;
+}
+
+.theme-toggle:active {
+  transform: scale(.9) rotate(-12deg);
+}
+
+#theme-flashlight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse 170px 340px at var(--flashlight-x, 50%) calc(var(--flashlight-y, 50%) - 190px),
+      rgba(255, 255, 255, .15) 0,
+      rgba(255, 255, 255, .04) 52%,
+      transparent 100%
+    ),
+    rgba(0, 0, 0, .34);
+  transition: opacity 250ms ease;
+}
+
+#theme-flashlight-overlay.is-active {
+  opacity: 1;
+}
+
+[data-login-submit] {
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+[data-login-submit]:active {
+  transform: scale(.98);
+}
+
+.login-submit-loading {
+  animation: login-pulse 700ms ease-in-out infinite alternate;
+  cursor: wait !important;
+}
+
+@keyframes login-pulse {
+  from {
+    filter: brightness(1);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, .18);
+  }
+  to {
+    filter: brightness(1.15);
+    box-shadow: 0 6px 22px rgba(16, 185, 129, .42);
+  }
+}
+
+.login-flashlight {
+  position: relative;
+  z-index: 46;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, .45);
+  border-radius: 9999px;
+  background: #0f172a;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, .08);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.login-flashlight:hover,
+.login-flashlight[aria-pressed="true"] {
+  transform: translateY(-1px);
+  box-shadow: 0 0 16px rgba(251, 191, 36, .65);
+}
+
+.login-flashlight img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

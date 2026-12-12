@@ -1,0 +1,9 @@
+{
+  "name": "vietcar-face-verification-assets",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pinned source for local browser-based face matching assets.",
+  "dependencies": {
+    "@vladmandic/face-api": "1.7.15"
+  }
+}

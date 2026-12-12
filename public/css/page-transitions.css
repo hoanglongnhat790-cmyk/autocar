@@ -1,0 +1,75 @@
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes vietcar-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes vietcar-page-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(.996);
+  }
+}
+
+@keyframes vietcar-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vietcar-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vietcar-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-transition-surface {
+    animation: vietcar-page-enter 560ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  ::view-transition-old(root) {
+    animation: vietcar-page-exit 180ms ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: vietcar-view-enter 420ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-surface {
+    animation: vietcar-fade-in 180ms ease-out both;
+  }
+
+  ::view-transition-old(root) {
+    animation: vietcar-fade-out 120ms ease-out both;
+  }
+
+  ::view-transition-new(root) {
+    animation: vietcar-fade-in 180ms ease-out both;
+  }
+}

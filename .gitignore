@@ -1,0 +1,7 @@
+/storage/private/*
+!/storage/private/.gitkeep
+/.env
+/public/uploads/avatars/*
+!/public/uploads/avatars/.htaccess
+/public/uploads/customers/*
+!/public/uploads/customers/.htaccess
