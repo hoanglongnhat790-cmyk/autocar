@@ -63,6 +63,7 @@ use App\Controllers\AdminPromotionController;
 use App\Controllers\AdminCustomerController;
 use App\Controllers\AdminAccountController;
 use App\Controllers\AdminBookingController;
+use App\Controllers\AdminSupportController;
 use App\Controllers\PaymentController;
 use App\Controllers\LanguageController;
 use App\Controllers\SupportController;
@@ -73,9 +74,12 @@ $router = new Router();
 $router->post('/language', [LanguageController::class, 'set']);
 $router->get('/', [CarController::class, 'index']);
 $router->get('/support', [SupportController::class, 'index']);
+$router->post('/support/store', [SupportController::class, 'store']);
 $router->get('/car/detail', [CarController::class, 'detail']);
 $router->post('/booking/store', [BookingController::class, 'store']);
 $router->get('/bookings', [BookingController::class, 'index']);
+$router->get('/bookings/detail', [BookingController::class, 'detail']);
+$router->post('/booking/review', [BookingController::class, 'submitReview']);
 $router->post('/booking/cancel', [BookingController::class, 'cancel']);
 $router->get('/payment', [PaymentController::class, 'show']);
 $router->get('/payment/momo-return', [PaymentController::class, 'momoReturn']);
@@ -91,6 +95,8 @@ $router->get('/register', [CustomerAuthController::class, 'registerForm']);
 $router->post('/register', [CustomerAuthController::class, 'register']);
 $router->get('/forgot-password', [CustomerAuthController::class, 'forgotPasswordForm']);
 $router->post('/forgot-password', [CustomerAuthController::class, 'forgotPassword']);
+$router->get('/reset-password', [CustomerAuthController::class, 'resetPasswordForm']);
+$router->post('/reset-password', [CustomerAuthController::class, 'resetPassword']);
 $router->post('/logout', [CustomerAuthController::class, 'logout']);
 $router->get('/profile', [CustomerAuthController::class, 'profile']);
 $router->post('/profile', [CustomerAuthController::class, 'updateProfile']);
@@ -158,12 +164,17 @@ $router->post('/admin/accounts/delete', [AdminAccountController::class, 'delete'
 
 /* ---------- Admin: đơn thuê ---------- */
 $router->get('/admin/bookings', [AdminBookingController::class, 'index']);
+$router->get('/admin/bookings/export', [AdminBookingController::class, 'exportCsv']);
 $router->get('/admin/bookings/notifications', [AdminBookingController::class, 'notifications']);
 $router->get('/admin/bookings/detail', [AdminBookingController::class, 'show']);
 $router->post('/admin/bookings/status', [AdminBookingController::class, 'updateStatus']);
 $router->post('/admin/bookings/cash-balance', [AdminBookingController::class, 'recordCashBalance']);
 $router->post('/admin/bookings/archive', [AdminBookingController::class, 'archive']);
 $router->post('/admin/bookings/restore', [AdminBookingController::class, 'restore']);
+
+/* ---------- Admin: hỗ trợ khách hàng ---------- */
+$router->get('/admin/support', [AdminSupportController::class, 'index']);
+$router->post('/admin/support/reply', [AdminSupportController::class, 'reply']);
 
 // Dispatch phải đặt sau khi đã đăng ký toàn bộ route
 $router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);

@@ -84,4 +84,39 @@ class DashboardModel {
         $stmt->execute();
         return $stmt->fetchAll();
     }
+
+    /** Danh sách xe sắp/đã hết hạn đăng kiểm, bảo hiểm và bằng lái khách hàng trong N ngày tới. */
+    public function getExpiringDocuments(int $days = 30): array {
+        $carStmt = $this->db->prepare(
+            "SELECT id, name, plate_number, registration_expiry, insurance_expiry
+             FROM cars
+             WHERE (registration_expiry IS NOT NULL AND registration_expiry <= DATE_ADD(CURDATE(), INTERVAL :d1 DAY))
+                OR (insurance_expiry IS NOT NULL AND insurance_expiry <= DATE_ADD(CURDATE(), INTERVAL :d2 DAY))
+             ORDER BY LEAST(
+                COALESCE(registration_expiry, '9999-12-31'),
+                COALESCE(insurance_expiry, '9999-12-31')
+             ) ASC
+             LIMIT 8"
+        );
+        $carStmt->bindValue(':d1', $days, PDO::PARAM_INT);
+        $carStmt->bindValue(':d2', $days, PDO::PARAM_INT);
+        $carStmt->execute();
+
+        $custStmt = $this->db->prepare(
+            "SELECT id, full_name, phone, driver_license, license_expiry
+             FROM customers
+             WHERE status = 'active'
+               AND license_expiry IS NOT NULL
+               AND license_expiry <= DATE_ADD(CURDATE(), INTERVAL :days DAY)
+             ORDER BY license_expiry ASC
+             LIMIT 8"
+        );
+        $custStmt->bindValue(':days', $days, PDO::PARAM_INT);
+        $custStmt->execute();
+
+        return [
+            'cars' => $carStmt->fetchAll(),
+            'customers' => $custStmt->fetchAll(),
+        ];
+    }
 }

@@ -62,16 +62,18 @@
       </button>
     </form>
 
-    <div class="mt-7 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-      <p class="font-bold mb-2"><i class="fa-solid fa-circle-info mr-1"></i> Tài khoản demo (nhấn để điền)</p>
-      <div class="grid grid-cols-2 gap-2 font-mono">
-        <button type="button" id="fill-demo-admin" data-demo-username="admin@gmail.com" data-demo-password="123456"
-                class="text-left hover:underline focus:outline-none focus:underline">
-          <strong>admin@gmail.com</strong> / 123456
-        </button>
-        <span><strong>staff</strong> / 123456</span>
+    <?php if (env_value('APP_ENV', 'development') === 'development'): ?>
+      <div class="mt-7 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+        <p class="font-bold mb-2"><i class="fa-solid fa-circle-info mr-1"></i> Tài khoản demo (nhấn để điền)</p>
+        <div class="grid grid-cols-2 gap-2 font-mono">
+          <button type="button" id="fill-demo-admin" data-demo-username="admin@gmail.com" data-demo-password="123456"
+                  class="text-left hover:underline focus:outline-none focus:underline">
+            <strong>admin@gmail.com</strong> / 123456
+          </button>
+          <span><strong>staff</strong> / 123456</span>
+        </div>
       </div>
-    </div>
+    <?php endif; ?>
 
     <a href="<?= base_url('/') ?>" class="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-emerald-600">
       <i class="fa-solid fa-arrow-left"></i> Về trang thuê xe

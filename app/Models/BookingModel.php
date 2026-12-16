@@ -17,8 +17,8 @@ class BookingModel {
 
     private PDO $db;
 
-    public function __construct() {
-        $this->db = Database::getConnection();
+    public function __construct(?PDO $db = null) {
+        $this->db = $db ?? Database::getConnection();
     }
 
     public static function statusTransitions(): array {
@@ -248,6 +248,40 @@ class BookingModel {
         $stmt->execute([':code' => strtoupper(trim($code))]);
         $row = $stmt->fetch();
         return $row ?: null;
+    }
+
+    /** Tra cứu công khai cho khách bằng mã đơn + số điện thoại đặt xe. */
+    public function findByCodeAndPhone(string $code, string $phone): ?array {
+        $cleanCode = strtoupper(ltrim(trim($code), '#'));
+        $normalizedInputPhone = normalize_contact_phone($phone);
+        if ($cleanCode === '' || $normalizedInputPhone === null) {
+            return null;
+        }
+
+        $stmt = $this->db->prepare(
+            "SELECT b.*, c.name AS car_name, c.image AS car_image, c.district AS car_district,
+                    cu.phone AS linked_customer_phone
+             FROM bookings b
+             JOIN cars c ON b.car_id = c.id
+             LEFT JOIN customers cu ON b.customer_id = cu.id
+             WHERE b.booking_code = :code
+             LIMIT 1"
+        );
+        $stmt->execute([':code' => $cleanCode]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            return null;
+        }
+
+        $candidates = [
+            normalize_contact_phone((string)($row['customer_phone'] ?? '')),
+            normalize_contact_phone((string)($row['linked_customer_phone'] ?? '')),
+        ];
+        if (!in_array($normalizedInputPhone, array_filter($candidates), true)) {
+            return null;
+        }
+
+        return $row;
     }
 
     public function cancel(int $id, ?int $customerId = null): bool {

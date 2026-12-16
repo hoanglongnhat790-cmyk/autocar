@@ -100,6 +100,24 @@ $bannerImages = [
       <input type="hidden" name="city" value="<?= e($filters['city']) ?>">
       <input type="hidden" name="category" value="<?= e($filters['category']) ?>">
 
+      <!-- LỊCH THUÊ DỰ KIẾN (Lọc xe trống lịch) -->
+      <div class="pb-4 border-b border-slate-100 space-y-2.5">
+        <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider"><?= e(t('Lịch nhận – trả xe')) ?></label>
+        <div>
+          <span class="block text-[11px] font-semibold text-slate-500 mb-1"><?= e(t('Nhận xe')) ?></span>
+          <input type="datetime-local" name="pickup_date" value="<?= e($filters['pickup_date'] ?? '') ?>"
+                 class="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs" />
+        </div>
+        <div>
+          <span class="block text-[11px] font-semibold text-slate-500 mb-1"><?= e(t('Trả xe')) ?></span>
+          <input type="datetime-local" name="return_date" value="<?= e($filters['return_date'] ?? '') ?>"
+                 class="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs" />
+        </div>
+        <button type="submit" class="w-full py-1.5 bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-bold rounded-lg transition">
+          <?= e(t('Kiểm tra xe trống lịch')) ?>
+        </button>
+      </div>
+
       <!-- HÃNG XE (Checkbox dạng lưới 2 cột) -->
       <div>
         <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-3"><?= e(t('Hãng xe')) ?></label>
@@ -226,8 +244,16 @@ $bannerImages = [
       <?php else: ?>
         <div class="car-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           <?php foreach ($cars as $car): ?>
+            <?php
+              $detailParams = ['id' => (int)$car['id']];
+              if (!empty($filters['pickup_date']) && !empty($filters['return_date'])) {
+                  $detailParams['pickup_date'] = $filters['pickup_date'];
+                  $detailParams['return_date'] = $filters['return_date'];
+              }
+              $carDetailUrl = base_url('/car/detail') . '?' . http_build_query($detailParams);
+            ?>
             <article class="car-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm transition flex flex-col">
-              <a href="<?= base_url('/car/detail?id=' . (int)$car['id']) ?>" class="car-card__image relative h-48 bg-slate-200 block group">
+              <a href="<?= e($carDetailUrl) ?>" class="car-card__image relative h-48 bg-slate-200 block group">
                 <img src="<?= e(media_url($car['image'], 'https://placehold.co/900x600/0f766e/ffffff?text=VietCar')) ?>" alt="<?= e($car['name']) ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                 <span class="absolute top-3 right-3"><?= status_badge($car['status'] ?? 'available', true) ?></span>
                 <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/80 text-white text-xs font-semibold backdrop-blur">
@@ -241,7 +267,7 @@ $bannerImages = [
                     <span class="car-card__rating font-bold text-amber-500"><i class="fa-solid fa-star"></i> <?= e($car['rating']) ?> <span>(<?= (int)$car['trips'] ?> chuyến)</span></span>
                   </div>
                   <h3 class="car-card__title font-extrabold text-base text-slate-900 mb-2">
-                    <a href="<?= base_url('/car/detail?id=' . (int)$car['id']) ?>" class="hover:text-emerald-600 transition"><?= e($car['name']) ?></a>
+                    <a href="<?= e($carDetailUrl) ?>" class="hover:text-emerald-600 transition"><?= e($car['name']) ?></a>
                   </h3>
                   <div class="car-card__features flex flex-wrap gap-1.5 mb-4">
                     <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs"><?= (int)$car['seats'] ?> chỗ</span>
@@ -266,7 +292,7 @@ $bannerImages = [
                     <span class="car-card__price-value text-lg font-extrabold text-emerald-600"><?= e(format_display_currency((int)$car['price_per_day'])) ?></span>
                     <span class="text-xs text-slate-500"><?= e(t('/ngày')) ?></span>
                   </div>
-                  <a href="<?= base_url('/car/detail?id=' . (int)$car['id']) ?>" class="car-card__action px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  <a href="<?= e($carDetailUrl) ?>" class="car-card__action px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                     <i class="fa-solid fa-circle-info mr-1"></i> <?= e(t('Xem chi tiết')) ?>
                   </a>
                 </div>

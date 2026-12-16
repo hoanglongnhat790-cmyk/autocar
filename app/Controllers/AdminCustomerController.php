@@ -106,6 +106,7 @@ class AdminCustomerController extends AdminBaseController {
     }
 
     public function delete(): void {
+        $this->requireAdminRole();
         $this->requirePost();
         $id = (int)($_POST['id'] ?? 0);
         if ($id > 0 && $this->customerModel->delete($id)) {

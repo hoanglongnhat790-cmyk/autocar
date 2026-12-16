@@ -149,8 +149,11 @@ class CustomerAuthController extends Controller {
     }
 
     public function forgotPasswordForm(): void {
+        $demoResetUrl = (string)($_SESSION['demo_reset_url'] ?? '');
+        unset($_SESSION['demo_reset_url']);
         $this->view('auth/forgot_password', [
-            'title' => 'Quên mật khẩu - VietCar'
+            'title' => 'Quên mật khẩu - VietCar',
+            'demoResetUrl' => $demoResetUrl,
         ]);
     }
 
@@ -160,8 +163,81 @@ class CustomerAuthController extends Controller {
             $this->redirect('/forgot-password');
         }
 
-        flash('success', 'Nếu email hoặc số điện thoại thuộc tài khoản hợp lệ, hướng dẫn khôi phục sẽ được gửi. Hiện đây là giao diện demo, chưa kết nối email/SMS.');
+        $identifier = trim((string)($_POST['identifier'] ?? ''));
+        if ($identifier === '') {
+            flash('error', 'Vui lòng nhập email, số điện thoại hoặc tên đăng nhập.');
+            $this->redirect('/forgot-password');
+        }
+
+        $lookup = $identifier;
+        if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            $lookup = strtolower($identifier);
+        } else {
+            $normalizedPhone = normalize_contact_phone($identifier);
+            if ($normalizedPhone !== null) {
+                $lookup = $normalizedPhone;
+            }
+        }
+
+        $account = $this->accountModel->findForCustomerLogin($lookup);
+        if (!$account && $lookup !== $identifier) {
+            $account = $this->accountModel->findForCustomerLogin($identifier);
+        }
+
+        if ($account && $account['status'] === 'active' && $account['role'] === 'customer') {
+            $token = $this->accountModel->createPasswordResetToken((int)$account['id']);
+            if (env_value('APP_ENV', 'development') === 'development') {
+                $_SESSION['demo_reset_url'] = base_url('/reset-password?token=' . urlencode($token));
+            }
+        }
+
+        flash('success', 'Nếu thông tin khớp với tài khoản khách hàng đang hoạt động, liên kết đặt lại mật khẩu (hiệu lực 30 phút) đã được tạo.');
         $this->redirect('/forgot-password');
+    }
+
+    public function resetPasswordForm(): void {
+        $token = trim((string)($_GET['token'] ?? ''));
+        $reset = $this->accountModel->findValidResetToken($token);
+        if (!$reset || $reset['role'] !== 'customer') {
+            flash('error', 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/forgot-password');
+        }
+
+        $this->view('auth/reset_password', [
+            'title' => 'Đặt lại mật khẩu - VietCar',
+            'token' => $token,
+            'accountLabel' => $reset['email'] ?: $reset['username'],
+        ]);
+    }
+
+    public function resetPassword(): void {
+        if (!verify_csrf($_POST['csrf_token'] ?? null)) {
+            flash('error', 'Phiên làm việc hết hạn, vui lòng thử lại.');
+            $this->redirect('/forgot-password');
+        }
+
+        $token = trim((string)($_POST['token'] ?? ''));
+        $password = (string)($_POST['password'] ?? '');
+        $confirm = (string)($_POST['password_confirm'] ?? '');
+
+        if (strlen($password) < 6) {
+            flash('error', 'Mật khẩu mới phải có ít nhất 6 ký tự.');
+            $this->redirect('/reset-password?token=' . urlencode($token));
+        }
+        if ($password !== $confirm) {
+            flash('error', 'Xác nhận mật khẩu mới không khớp.');
+            $this->redirect('/reset-password?token=' . urlencode($token));
+        }
+
+        $reset = $this->accountModel->findValidResetToken($token);
+        if (!$reset || $reset['role'] !== 'customer'
+            || !$this->accountModel->consumeResetTokenAndUpdatePassword($token, $password)) {
+            flash('error', 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.');
+            $this->redirect('/forgot-password');
+        }
+
+        flash('success', 'Đặt lại mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.');
+        $this->redirect('/login');
     }
 
     public function profile(): void {

@@ -1,7 +1,12 @@
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-  <a href="<?= base_url($returnTo ?? '/admin/bookings/detail?id=' . (int)$booking['id']) ?>" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-emerald-600 mb-6">
-    <i class="fa-solid fa-arrow-left"></i> Quay lại chuyến đi
-  </a>
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6 no-print">
+    <a href="<?= base_url($returnTo ?? '/admin/bookings/detail?id=' . (int)$booking['id']) ?>" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-zinc-900">
+      <i class="fa-solid fa-arrow-left"></i> Quay lại chuyến đi
+    </a>
+    <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">
+      <i class="fa-solid fa-print mr-1.5"></i> In biên bản bàn giao
+    </button>
+  </div>
 
   <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="p-6 border-b border-slate-100">

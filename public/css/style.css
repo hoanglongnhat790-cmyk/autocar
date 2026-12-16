@@ -8,26 +8,79 @@ h1,h2,h3,h4,.font-extrabold,.font-bold{font-family:'Plus Jakarta Sans','DM Sans'
 h1{letter-spacing:-.045em!important;line-height:1.12!important}
 a{transition:color .18s ease,background .18s ease,border-color .18s ease}
 button,input,select,textarea{font:inherit}
-header.bg-white\/95{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(14px);border-color:var(--line)!important}
+header.site-header,header.bg-white\/95{background:rgba(255,255,255,.96)!important;backdrop-filter:blur(14px);border-color:var(--line)!important;box-shadow:0 2px 18px rgba(20,40,31,.04)}
 header .h-16{height:72px!important}
-header nav{gap:20px!important}
-header nav a{font-size:14px!important;font-weight:650;color:#46534e!important}
+header nav.site-nav{gap:16px!important}
+header nav a{font-size:14px!important;font-weight:600;color:#46534e!important;white-space:nowrap}
 header nav a:hover{color:var(--green)!important}
-header nav a.nav-home{
+header nav .nav-link{
   display:inline-flex;
   align-items:center;
   gap:7px;
-  padding:9px 11px;
-  border-radius:9px;
-  background:#f0f7f2;
-  color:var(--green)!important;
-  font-weight:800;
+  padding:8px 12px;
+  border-radius:10px;
+  transition:color .18s ease,background-color .18s ease,transform .18s ease;
 }
-header nav a.bg-emerald-600,header nav a.bg-slate-900{background:var(--green)!important;border-radius:9px!important;padding:11px 17px!important;color:#fff!important}
-header nav .nav-language button{font-size:12px!important;padding:7px 10px!important}
-header nav .theme-toggle{width:40px!important;height:40px!important;font-size:15px}
+header nav .nav-link:hover{
+  background:#f1f5f3;
+  color:var(--green)!important;
+}
+header nav .nav-link.is-active,
+header nav a.nav-home.is-active{
+  background:var(--green-soft);
+  color:var(--green)!important;
+  font-weight:700;
+}
+header nav .nav-profile{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 13px;
+  border-radius:10px;
+  background:#f3f6f4;
+  border:1px solid #dfe7e2;
+  color:var(--ink)!important;
+  font-weight:700;
+}
+header nav .nav-profile:hover,
+header nav .nav-profile.is-active{
+  background:var(--green-soft);
+  border-color:#c6dfd1;
+  color:var(--green)!important;
+}
+header nav .nav-logout{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 11px;
+  border-radius:10px;
+  color:#64748b;
+  font-size:13px;
+  font-weight:600;
+  transition:color .18s ease,background-color .18s ease;
+}
+header nav .nav-logout:hover{
+  background:#fef2f2;
+  color:#dc2626;
+}
+header nav .nav-login{
+  padding:8px 12px;
+  border-radius:10px;
+}
+header nav .nav-login:hover{background:#f1f5f3}
+header nav a.bg-emerald-600,header nav a.bg-slate-900{background:var(--green)!important;border-radius:10px!important;padding:10px 16px!important;color:#fff!important}
+header nav .nav-language button{font-size:12px!important;padding:6px 10px!important}
+header nav .theme-toggle{width:38px!important;height:38px!important;font-size:14px}
 header .w-10.h-10{background:var(--green)!important;border-radius:9px!important;box-shadow:none!important}
 header .text-xl.font-extrabold{font-size:20px!important}
+html[data-theme="dark"] header nav a{color:#cbd5e1!important}
+html[data-theme="dark"] header nav .nav-link:hover{background:rgba(255,255,255,.07)!important;color:#6ee7b7!important}
+html[data-theme="dark"] header nav .nav-link.is-active,
+html[data-theme="dark"] header nav a.nav-home.is-active{background:rgba(16,185,129,.16)!important;color:#6ee7b7!important}
+html[data-theme="dark"] header nav .nav-profile{background:rgba(255,255,255,.06);border-color:#334155;color:#f1f5f9!important}
+html[data-theme="dark"] header nav .nav-logout{color:#94a3b8}
+html[data-theme="dark"] header nav .nav-logout:hover{background:rgba(244,63,94,.14);color:#fda4af}
+html[data-theme="dark"] header .nav-divider{background:#334155!important}
 main{min-width:0}
 main .max-w-7xl,main .max-w-6xl,main .max-w-5xl{max-width:1180px!important}
 main .py-10{padding-top:42px!important;padding-bottom:48px!important}
@@ -76,9 +129,6 @@ table{border-collapse:collapse}
 .support-channel__value{display:block;font-size:14px;line-height:1.35}
 summary::-webkit-details-marker{display:none}
 @media(max-width:760px){
- header .h-16{height:auto!important;min-height:66px!important}
- header nav{gap:9px!important;flex-wrap:wrap;justify-content:flex-end}
- header nav a{font-size:12px!important}
  main .py-10{padding-top:28px!important;padding-bottom:32px!important}
  main .px-4{padding-left:18px!important;padding-right:18px!important}
 }
@@ -329,27 +379,35 @@ summary::-webkit-details-marker{display:none}
   .home-hero__controls{bottom:12px}
 }
 
+@media(max-width:960px){
+  header nav.site-nav{justify-content:flex-end!important;gap:8px!important}
+  header nav .nav-link{padding:7px 9px;font-size:13px!important}
+  header nav .nav-divider{display:none!important}
+}
+
 @media(max-width:760px){
   header .h-16{
     height:66px!important;
     min-height:66px!important;
     padding-top:8px!important;
     padding-bottom:8px!important;
-    gap:6px!important;
+    gap:8px!important;
     flex-wrap:nowrap!important;
   }
   header .h-16>a img{
     width:96px!important;
     height:38px!important;
   }
-  header nav{
+  header nav.site-nav{
     min-width:0;
-    gap:5px!important;
+    gap:6px!important;
     flex-wrap:nowrap!important;
+    justify-content:flex-end!important;
   }
   header nav .nav-language,
   header nav .nav-secondary,
-  header nav form.nav-secondary{
+  header nav form.nav-secondary,
+  header nav .nav-divider{
     display:none!important;
   }
   header nav a.nav-home{
@@ -369,6 +427,9 @@ summary::-webkit-details-marker{display:none}
   header nav a.nav-primary{
     font-size:12px!important;
     white-space:nowrap;
+  }
+  header nav a.nav-primary.nav-profile{
+    padding:7px 10px!important;
   }
   header nav a.nav-primary.px-4{
     padding:9px 9px!important;
@@ -512,3 +573,14 @@ html[data-theme="dark"] #filter-form>div.flex-1 .car-card__rating{background:#38
 @media(max-width:760px){
   #filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card .car-card__image{height:210px!important}
   #filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card .car-card__body{min-height:0;padding:16px!important}
+
+@media print {
+  header.site-header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

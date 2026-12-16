@@ -21,23 +21,50 @@ class CarModel {
 
     private static bool $maintenanceSchemaChecked = false;
 
-    public function __construct() {
-        $this->db = Database::getConnection();
-        $this->ensureMaintenanceColumns();
+    public function __construct(?PDO $db = null) {
+        $this->db = $db ?? Database::getConnection();
+        if ($db === null) {
+            $this->ensureMaintenanceColumns();
+        }
     }
 
     public function getFilteredPage(array $filters, int $page = 1, int $perPage = 9): array {
+        $pickupRaw = trim((string)($filters['pickup_date'] ?? ''));
+        $returnRaw = trim((string)($filters['return_date'] ?? ''));
+        $pickupTs = $pickupRaw !== '' ? strtotime($pickupRaw) : false;
+        $returnTs = $returnRaw !== '' ? strtotime($returnRaw) : false;
+        $hasValidDateRange = $pickupTs !== false && $returnTs !== false && $returnTs > $pickupTs;
+
         $where = "FROM cars c
                 WHERE c.status = 'available'
-                  AND EXISTS (SELECT 1 FROM car_variants cv WHERE cv.car_id = c.id AND cv.is_active = 1)
-                  AND NOT EXISTS (
+                  AND EXISTS (SELECT 1 FROM car_variants cv WHERE cv.car_id = c.id AND cv.is_active = 1)";
+        $params = [];
+
+        if ($hasValidDateRange) {
+            $where .= " AND EXISTS (
+                    SELECT 1 FROM car_variants cv_avail
+                    WHERE cv_avail.car_id = c.id
+                      AND cv_avail.is_active = 1
+                      AND NOT EXISTS (
+                        SELECT 1 FROM bookings b_ov
+                        WHERE b_ov.car_id = c.id
+                          AND (b_ov.variant_id = cv_avail.id OR b_ov.variant_id IS NULL)
+                          AND b_ov.status IN ('pending', 'confirmed', 'in_rental')
+                          AND b_ov.pickup_date < :filter_return
+                          AND b_ov.return_date > :filter_pickup
+                      )
+                  )";
+            $params[':filter_pickup'] = date('Y-m-d H:i:s', $pickupTs);
+            $params[':filter_return'] = date('Y-m-d H:i:s', $returnTs);
+        } else {
+            $where .= " AND NOT EXISTS (
                     SELECT 1 FROM bookings b
                     WHERE b.car_id = c.id
                       AND b.status IN ('pending', 'confirmed', 'in_rental')
                       AND b.pickup_date < NOW()
                       AND b.return_date > NOW()
                   )";
-        $params = [];
+        }
 
         if (!empty($filters['city']) && $filters['city'] !== 'all') {
             $where .= " AND c.city = :city";

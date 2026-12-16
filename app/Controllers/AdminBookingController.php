@@ -36,6 +36,51 @@ class AdminBookingController extends AdminBaseController {
         ]);
     }
 
+    public function exportCsv(): void {
+        $filters = [
+            'q'      => is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '',
+            'status' => is_string($_GET['status'] ?? null) ? $_GET['status'] : 'all',
+            'from'   => is_string($_GET['from'] ?? null) ? trim($_GET['from']) : '',
+            'to'     => is_string($_GET['to'] ?? null) ? trim($_GET['to']) : '',
+            'archive'=> ($_GET['archive'] ?? '') === 'archived' ? 'archived' : 'active'
+        ];
+        $rows = $this->bookingModel->getAdminList($filters);
+
+        $filename = 'don-thue-vietcar-' . date('Ymd-His') . '.csv';
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Cache-Control: no-store, private');
+
+        $out = fopen('php://output', 'w');
+        if ($out !== false) {
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'Mã đơn', 'Khách hàng', 'Số điện thoại', 'Xe thuê', 'Biển số',
+                'Nhận xe', 'Trả xe', 'Số ngày', 'Tổng tiền (VND)', 'Đã trả (VND)',
+                'Trạng thái đơn', 'Trạng thái thanh toán', 'Ngày tạo'
+            ]);
+            foreach ($rows as $row) {
+                fputcsv($out, [
+                    $row['booking_code'],
+                    $row['customer_name'],
+                    $row['customer_phone'],
+                    $row['car_name'],
+                    $row['plate_number'] ?? '',
+                    $row['pickup_date'],
+                    $row['return_date'],
+                    (int)$row['rental_days'],
+                    (int)$row['total_amount'],
+                    (int)($row['paid_amount'] ?? 0),
+                    $row['status'],
+                    $row['payment_status'] ?? 'unpaid',
+                    $row['created_at'],
+                ]);
+            }
+            fclose($out);
+        }
+        exit;
+    }
+
     public function notifications(): void {
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store, private');

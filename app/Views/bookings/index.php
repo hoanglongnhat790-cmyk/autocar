@@ -1,9 +1,17 @@
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
   <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
-      <h1 class="text-2xl font-extrabold text-slate-900"><?= e(t('Lịch sử đặt xe & Chuyến của tôi')) ?></h1>
+      <h1 class="text-2xl font-extrabold text-slate-900">
+        <?= e(t(!empty($isGuestLookup) ? 'Tra cứu đơn thuê xe' : 'Lịch sử đặt xe & Chuyến của tôi')) ?>
+      </h1>
       <p class="text-sm text-slate-500">
-        <?= e(t(!empty($isLoggedIn) ? 'Hiển thị các chuyến đi gắn với hồ sơ tài khoản của bạn.' : 'Đăng nhập để chỉ xem các chuyến đi của riêng bạn và tự động điền hồ sơ.')) ?>
+        <?php if (empty($isGuestLookup)): ?>
+          <?= e(t('Hiển thị các chuyến đi gắn với hồ sơ tài khoản của bạn.')) ?>
+        <?php elseif (!empty($isLoggedIn)): ?>
+          <?= e(t('Bạn chưa hoàn thiện hồ sơ khách hàng. Hãy cập nhật hồ sơ hoặc tra cứu nhanh theo mã đơn và SĐT.')) ?>
+        <?php else: ?>
+          <?= e(t('Nhập mã đơn và số điện thoại đặt xe để kiểm tra trạng thái, hoặc đăng nhập để quản lý toàn bộ chuyến đi.')) ?>
+        <?php endif; ?>
       </p>
     </div>
     <div class="flex gap-2">
@@ -16,10 +24,41 @@
     </div>
   </div>
 
+  <?php if (!empty($isGuestLookup)): ?>
+    <form method="GET" action="<?= base_url('/bookings') ?>" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        <div>
+          <label for="lookupCode" class="block text-xs font-bold text-slate-600 mb-1.5"><?= e(t('Mã đơn thuê')) ?></label>
+          <input id="lookupCode" type="text" name="code" required value="<?= e($lookupCode ?? '') ?>"
+                 placeholder="VC2026001"
+                 class="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm uppercase focus:border-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label for="lookupPhone" class="block text-xs font-bold text-slate-600 mb-1.5"><?= e(t('Số điện thoại đặt xe')) ?></label>
+          <input id="lookupPhone" type="text" name="phone" required value="<?= e($lookupPhone ?? '') ?>"
+                 placeholder="0912345678"
+                 class="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 outline-none" />
+        </div>
+        <button type="submit" class="h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+          <i class="fa-solid fa-magnifying-glass mr-1.5"></i> <?= e(t('Tra cứu đơn')) ?>
+        </button>
+      </div>
+      <?php if (!empty($lookupError)): ?>
+        <p class="mt-3 text-xs font-semibold text-rose-600"><i class="fa-solid fa-circle-exclamation mr-1"></i> <?= e(t($lookupError)) ?></p>
+      <?php endif; ?>
+    </form>
+  <?php endif; ?>
+
   <?php if (empty($bookings)): ?>
-    <div class="bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-500">
-      <?= e(t('Chưa có đơn đặt xe nào trên hệ thống.')) ?>
-    </div>
+    <?php if (empty($isGuestLookup)): ?>
+      <div class="bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-500">
+        <?= e(t('Chưa có đơn đặt xe nào trên hệ thống.')) ?>
+      </div>
+    <?php elseif (empty($hasLookupSubmitted)): ?>
+      <div class="bg-white p-10 rounded-2xl border border-dashed border-slate-200 text-center text-slate-500 text-sm">
+        <?= e(t('Ví dụ tra cứu nhanh: nhập mã đơn (như VC2026001) và số điện thoại bạn đã dùng khi đặt xe.')) ?>
+      </div>
+    <?php endif; ?>
   <?php else: ?>
     <div class="space-y-4">
       <?php foreach ($bookings as $b): ?>
@@ -64,20 +103,34 @@
             <?php if ((int)$b['discount_amount'] > 0): ?>
               <div class="text-xs text-emerald-700"><?= e(t('Đã giảm:')) ?> -<?= e(format_display_currency((int)$b['discount_amount'])) ?></div>
             <?php endif; ?>
-            <div class="flex flex-wrap gap-2 mt-2 justify-end">
-              <?php if (($b['payment_status'] ?? 'unpaid') === 'unpaid' && in_array(strtolower((string)env_value('PAYMENT_PROVIDER', 'momo')), ['momo', 'sepay'], true)): ?>
-                <a href="<?= base_url('/payment?code=' . urlencode($b['booking_code'])) ?>" class="px-3 py-1 rounded-lg border border-pink-200 text-pink-700 text-xs font-semibold hover:bg-pink-50">
-                  <?= $storedPaymentMethod === 'cash' || ($b['payment_plan'] ?? 'full') === 'deposit' ? e(t('Thanh toán cọc')) . ' ' . $onlineGatewayLabel : e(t('Thanh toán')) . ' ' . $onlineGatewayLabel ?>
+            <?php if (empty($isGuestLookup)): ?>
+              <div class="flex flex-wrap gap-2 mt-2 justify-end">
+                <a href="<?= base_url('/bookings/detail?id=' . (int)$b['id']) ?>" class="px-3 py-1 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                  <?= e(t('Chi tiết')) ?>
                 </a>
-              <?php endif; ?>
-              <?php if (in_array($b['status'], ['pending', 'confirmed'], true)): ?>
-                <form method="POST" action="<?= base_url('/booking/cancel') ?>" onsubmit="return confirm('<?= e(t('Xác nhận hủy đơn đặt xe này?')) ?>')">
+                <?php if (($b['status'] ?? '') === 'completed' && !in_array((int)$b['id'], $reviewedBookingIds ?? [], true)): ?>
+                  <a href="<?= base_url('/bookings/detail?id=' . (int)$b['id'] . '#review-form') ?>" class="px-3 py-1 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100">
+                    <i class="fa-solid fa-star mr-1"></i><?= e(t('Đánh giá xe')) ?>
+                  </a>
+                <?php endif; ?>
+                <?php if (($b['payment_status'] ?? 'unpaid') === 'unpaid' && in_array(strtolower((string)env_value('PAYMENT_PROVIDER', 'momo')), ['momo', 'sepay'], true)): ?>
+                  <a href="<?= base_url('/payment?code=' . urlencode($b['booking_code'])) ?>" class="px-3 py-1 rounded-lg border border-pink-200 text-pink-700 text-xs font-semibold hover:bg-pink-50">
+                    <?= $storedPaymentMethod === 'cash' || ($b['payment_plan'] ?? 'full') === 'deposit' ? e(t('Thanh toán cọc')) . ' ' . $onlineGatewayLabel : e(t('Thanh toán')) . ' ' . $onlineGatewayLabel ?>
+                  </a>
+                <?php endif; ?>
+                <?php if (in_array($b['status'], ['pending', 'confirmed'], true)): ?>
+                  <form method="POST" action="<?= base_url('/booking/cancel') ?>" onsubmit="return confirm('<?= e(t('Xác nhận hủy đơn đặt xe này?')) ?>')">
 <?= csrf_field() ?>
-                  <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>" />
-                  <button type="submit" class="px-3 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50"><?= e(t('Hủy chuyến')) ?></button>
-                </form>
-              <?php endif; ?>
-            </div>
+                    <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>" />
+                    <button type="submit" class="px-3 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50"><?= e(t('Hủy chuyến')) ?></button>
+                  </form>
+                <?php endif; ?>
+              </div>
+            <?php elseif (in_array($b['status'], ['pending', 'confirmed'], true)): ?>
+              <div class="mt-2">
+                <a href="<?= base_url('/login?redirect=/bookings') ?>" class="text-xs font-semibold text-emerald-700 hover:underline"><?= e(t('Đăng nhập để thanh toán / hủy đơn')) ?></a>
+              </div>
+            <?php endif; ?>
           </div>
         </div>
       <?php endforeach; ?>

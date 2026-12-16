@@ -16,44 +16,98 @@
   <link rel="stylesheet" href="<?= base_url('css/page-transitions.css') ?>" />
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
-<header class="bg-white sticky top-0 z-40 border-b border-slate-200">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-    <a href="<?= base_url('/') ?>" class="flex items-center gap-3 shrink-0">
+<?php
+$currentPath = rtrim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+$isNavPath = static function (string $path) use ($currentPath): bool {
+    $target = rtrim(base_url($path), '/');
+    if ($path === '/') {
+        return $currentPath === $target;
+    }
+    return $currentPath === $target || ($target !== '' && str_starts_with($currentPath, $target . '/'));
+};
+?>
+<header class="site-header bg-white/95 backdrop-blur sticky top-0 z-40 border-b border-slate-200">
+  <div class="site-header__inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <!-- Left: Logo -->
+    <a href="<?= base_url('/') ?>" class="site-header__logo flex items-center gap-3 shrink-0">
       <img src="<?= base_url('/images/vietcar-logo.png') ?>" alt="VietCar" class="h-10 w-32 rounded-lg object-cover object-center" />
     </a>
-    <nav class="flex flex-wrap items-center justify-end gap-3 text-sm font-semibold">
-      <button type="button" data-theme-toggle class="theme-toggle h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Chuyển sang chế độ tối" title="Đổi giao diện sáng/tối">
-        <i class="fa-solid fa-moon" aria-hidden="true"></i>
-      </button>
-      <div class="nav-language inline-flex rounded-lg border border-slate-200 p-0.5 text-xs" aria-label="Language">
-        <?php foreach (['vi' => 'VI', 'en' => 'EN'] as $languageCode => $languageLabel): ?>
-          <form method="POST" action="<?= base_url('/language') ?>">
+
+    <!-- Center + Right grouped cleanly -->
+    <nav class="site-nav flex-1 flex items-center justify-between gap-4 text-sm font-semibold min-w-0">
+      <!-- Primary Navigation Links -->
+      <div class="site-nav__links flex items-center gap-1 sm:gap-1.5">
+        <a href="<?= base_url('/') ?>"
+           class="nav-link nav-home <?= $isNavPath('/') ? 'is-active' : '' ?>"
+           aria-label="<?= e(t('Trang chủ')) ?>" title="<?= e(t('Trang chủ')) ?>">
+          <i class="fa-solid fa-house" aria-hidden="true"></i>
+          <span><?= e(t('Trang chủ')) ?></span>
+        </a>
+        <a href="<?= base_url('/support') ?>"
+           class="nav-link nav-secondary <?= $isNavPath('/support') ? 'is-active' : '' ?>"
+           aria-label="<?= e(t('Hỗ trợ khách hàng')) ?>">
+          <i class="fa-solid fa-headset" aria-hidden="true"></i>
+          <span><?= e(t('Hỗ trợ')) ?></span>
+        </a>
+        <?php if (!empty($_SESSION['customer_account_id'])): ?>
+          <a href="<?= base_url('/bookings') ?>" class="nav-link nav-secondary <?= $isNavPath('/bookings') ? 'is-active' : '' ?>">
+            <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
+            <span><?= e(t('Đơn thuê')) ?></span>
+          </a>
+          <a href="<?= base_url('/favorites') ?>" class="nav-link nav-secondary <?= $isNavPath('/favorites') ? 'is-active' : '' ?>">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i>
+            <span><?= e(t('Yêu thích')) ?></span>
+          </a>
+        <?php else: ?>
+          <a href="<?= base_url('/bookings') ?>" class="nav-link nav-secondary <?= $isNavPath('/bookings') ? 'is-active' : '' ?>">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <span><?= e(t('Tra cứu đơn')) ?></span>
+          </a>
+        <?php endif; ?>
+      </div>
+
+      <!-- Utilities & Account Actions -->
+      <div class="site-nav__actions flex items-center gap-2 shrink-0">
+        <div class="nav-language inline-flex rounded-lg border border-slate-200 bg-slate-50/70 p-0.5 text-xs" aria-label="Language">
+          <?php foreach (['vi' => 'VI', 'en' => 'EN'] as $languageCode => $languageLabel): ?>
+            <form method="POST" action="<?= base_url('/language') ?>">
+              <?= csrf_field() ?>
+              <input type="hidden" name="language" value="<?= e($languageCode) ?>" />
+              <input type="hidden" name="return_to" value="<?= e(current_local_uri()) ?>" />
+              <button type="submit" aria-pressed="<?= ($language ?? 'vi') === $languageCode ? 'true' : 'false' ?>"
+                      class="rounded-md px-2.5 py-1 font-bold transition <?= ($language ?? 'vi') === $languageCode ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900' ?>">
+                <?= e($languageLabel) ?>
+              </button>
+            </form>
+          <?php endforeach; ?>
+        </div>
+
+        <button type="button" data-theme-toggle
+                class="theme-toggle h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                aria-label="Chuyển sang chế độ tối" title="Đổi giao diện sáng/tối">
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+        </button>
+
+        <span class="nav-divider hidden md:block h-5 w-px bg-slate-200 mx-1" aria-hidden="true"></span>
+
+        <?php if (!empty($_SESSION['customer_account_id'])): ?>
+          <a href="<?= base_url('/profile') ?>"
+             class="nav-primary nav-profile <?= $isNavPath('/profile') ? 'is-active' : '' ?>">
+            <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
+            <span><?= e(t('Hồ sơ')) ?></span>
+          </a>
+          <form method="POST" action="<?= base_url('/logout') ?>" class="nav-secondary">
             <?= csrf_field() ?>
-            <input type="hidden" name="language" value="<?= e($languageCode) ?>" />
-            <input type="hidden" name="return_to" value="<?= e(current_local_uri()) ?>" />
-            <button type="submit" aria-pressed="<?= ($language ?? 'vi') === $languageCode ? 'true' : 'false' ?>"
-                    class="rounded-md px-2.5 py-1.5 <?= ($language ?? 'vi') === $languageCode ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100' ?>">
-              <?= e($languageLabel) ?>
+            <button type="submit" class="nav-logout" title="<?= e(t('Đăng xuất')) ?>">
+              <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+              <span><?= e(t('Đăng xuất')) ?></span>
             </button>
           </form>
-        <?php endforeach; ?>
+        <?php else: ?>
+          <a href="<?= base_url('/login') ?>" class="nav-primary nav-login"><?= e(t('Đăng nhập')) ?></a>
+          <a href="<?= base_url('/register') ?>" class="nav-primary px-4 py-2 bg-emerald-600 text-white"><?= e(t('Tạo tài khoản')) ?></a>
+        <?php endif; ?>
       </div>
-      <a href="<?= base_url('/') ?>" class="nav-home" aria-label="<?= e(t('Trang chủ')) ?>" title="<?= e(t('Trang chủ')) ?>">
-        <i class="fa-solid fa-house" aria-hidden="true"></i><span><?= e(t('Trang chủ')) ?></span>
-      </a>
-      <a href="<?= base_url('/support') ?>" class="nav-secondary" aria-label="<?= e(t('Hỗ trợ khách hàng')) ?>">
-        <i class="fa-solid fa-headset" aria-hidden="true"></i><span><?= e(t('Hỗ trợ')) ?></span>
-      </a>
-      <?php if (!empty($_SESSION['customer_account_id'])): ?>
-        <a href="<?= base_url('/bookings') ?>" class="nav-secondary"><?= e(t('Đơn thuê')) ?></a>
-        <a href="<?= base_url('/favorites') ?>" class="nav-secondary"><?= e(t('Yêu thích')) ?></a>
-        <a href="<?= base_url('/profile') ?>" class="nav-primary"><?= e(t('Hồ sơ')) ?></a>
-        <form method="POST" action="<?= base_url('/logout') ?>" class="nav-secondary"><?= csrf_field() ?><button type="submit" class="text-slate-500"><?= e(t('Đăng xuất')) ?></button></form>
-      <?php else: ?>
-        <a href="<?= base_url('/bookings') ?>" class="nav-secondary"><?= e(t('Tra cứu đơn')) ?></a>
-        <a href="<?= base_url('/login') ?>" class="nav-primary"><?= e(t('Đăng nhập')) ?></a>
-        <a href="<?= base_url('/register') ?>" class="nav-primary px-4 py-2 bg-emerald-600 text-white"><?= e(t('Tạo tài khoản')) ?></a>
-      <?php endif; ?>
     </nav>
   </div>
 </header>

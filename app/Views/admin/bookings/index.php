@@ -3,9 +3,15 @@
     <h2 class="text-2xl font-extrabold text-slate-900">Quản lý đơn thuê</h2>
     <p class="text-sm text-slate-500 mt-1">Theo dõi chuyến đi và cập nhật trạng thái đơn nhanh chóng.</p>
   </div>
-  <a href="<?= base_url('/') ?>" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">
-    <i class="fa-solid fa-plus mr-1"></i> Tạo đơn từ trang khách
-  </a>
+  <div class="flex flex-wrap gap-2">
+    <a href="<?= base_url('/admin/bookings/export') . (!empty($_SERVER['QUERY_STRING']) ? '?' . e($_SERVER['QUERY_STRING']) : '') ?>"
+       class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">
+      <i class="fa-solid fa-file-csv mr-1"></i> Xuất CSV
+    </a>
+    <a href="<?= base_url('/') ?>" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">
+      <i class="fa-solid fa-plus mr-1"></i> Tạo đơn từ trang khách
+    </a>
+  </div>
 </div>
 
 <!-- Mini stats -->

@@ -1,23 +1,22 @@
-/* Admin interface — Midnight Indigo & Cobalt Slate Theme + Smooth Interactions */
+/* Admin interface — Titanium Gray & Charcoal Graphite Theme + Smooth Interactions */
 :root {
-  --admin-bg: #f3f5fb;
+  --admin-bg: #eef0f3;
   --admin-surface: #ffffff;
-  --admin-surface-soft: #f8faff;
-  --admin-border: #e3e8f4;
-  --admin-text: #161e31;
-  --admin-muted: #64748b;
-  --admin-accent: #4f46e5;
-  --admin-accent-hover: #4338ca;
-  --admin-accent-soft: rgba(79, 70, 229, 0.1);
-  --admin-cyan: #0ea5e9;
-  --admin-sidebar-bg: linear-gradient(180deg, #0f172a 0%, #151d3b 52%, #1e1b4b 100%);
+  --admin-surface-soft: #f7f8fa;
+  --admin-border: #e2e4e9;
+  --admin-text: #18181b;
+  --admin-muted: #71717a;
+  --admin-accent: #27272a;
+  --admin-accent-hover: #3f3f46;
+  --admin-accent-soft: rgba(63, 63, 70, 0.1);
+  --admin-sidebar-bg: linear-gradient(180deg, #18181b 0%, #242429 55%, #2e2f36 100%);
   --admin-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.bg-slate-100 {
   background:
-    radial-gradient(circle at 14% 0%, rgba(99, 102, 241, 0.08), transparent 42%),
-    radial-gradient(circle at 90% 10%, rgba(14, 165, 233, 0.06), transparent 36%),
+    radial-gradient(circle at 14% 0%, rgba(113, 113, 122, 0.09), transparent 44%),
+    radial-gradient(circle at 88% 12%, rgba(161, 161, 170, 0.08), transparent 38%),
     var(--admin-bg) !important;
   color: var(--admin-text) !important;
   font-family: 'Plus Jakarta Sans', sans-serif !important;
@@ -27,21 +26,21 @@ body.bg-slate-100 {
 #adminSidebar {
   background: var(--admin-sidebar-bg) !important;
   width: 252px !important;
-  border-right: 1px solid rgba(148, 163, 184, 0.12);
-  box-shadow: 8px 0 32px rgba(15, 23, 42, 0.18) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 8px 0 30px rgba(24, 24, 27, 0.16) !important;
 }
 
 #adminSidebar .h-16 {
   height: 76px !important;
-  border-color: rgba(148, 163, 184, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
 }
 
 #adminSidebar .text-slate-400 {
-  color: #94a3b8 !important;
+  color: #a1a1aa !important;
 }
 
 #adminSidebar .text-slate-200 {
-  color: #e2e8f0 !important;
+  color: #f4f4f5 !important;
 }
 
 #adminSidebar .admin-nav {
@@ -56,8 +55,8 @@ body.bg-slate-100 {
 #adminSidebar .admin-nav-group__title {
   margin-bottom: 8px !important;
   letter-spacing: 0.13em !important;
-  color: #818cf8 !important;
-  opacity: 0.8;
+  color: #a1a1aa !important;
+  opacity: 0.78;
 }
 
 #adminSidebar .admin-nav-link {
@@ -69,7 +68,7 @@ body.bg-slate-100 {
   line-height: 1.3;
   border-radius: 12px !important;
   border: 1px solid transparent;
-  color: #cbd5e1;
+  color: #d4d4d8;
   transition:
     transform 240ms var(--admin-ease),
     background-color 240ms var(--admin-ease),
@@ -86,21 +85,21 @@ body.bg-slate-100 {
   bottom: 22%;
   width: 3px;
   border-radius: 9999px;
-  background: linear-gradient(180deg, #818cf8, #38bdf8);
+  background: linear-gradient(180deg, #ffffff, #a1a1aa);
   opacity: 0;
   transform: scaleY(0.35);
   transition: opacity 240ms var(--admin-ease), transform 240ms var(--admin-ease);
 }
 
 #adminSidebar .admin-nav-link:hover {
-  background: rgba(129, 140, 248, 0.12) !important;
-  border-color: rgba(129, 140, 248, 0.22);
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.12);
   color: #ffffff !important;
   transform: translateX(4px);
 }
 
 #adminSidebar .admin-nav-link:hover .admin-nav-icon {
-  color: #a5b4fc;
+  color: #ffffff;
   transform: scale(1.12);
 }
 
@@ -109,10 +108,10 @@ body.bg-slate-100 {
 }
 
 #adminSidebar .admin-nav-link.is-active {
-  background: linear-gradient(90deg, rgba(79, 70, 229, 0.36) 0%, rgba(14, 165, 233, 0.16) 100%) !important;
-  border-color: rgba(129, 140, 248, 0.35);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(161, 161, 170, 0.09) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.2);
   color: #ffffff !important;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 #adminSidebar .admin-nav-link.is-active::before {
@@ -121,7 +120,7 @@ body.bg-slate-100 {
 }
 
 #adminSidebar .admin-nav-link.is-active .admin-nav-icon {
-  color: #7dd3fc;
+  color: #f4f4f5;
   opacity: 1;
 }
 
@@ -152,11 +151,11 @@ body.bg-slate-100 .flex-1 {
 }
 
 body.bg-slate-100 header {
-  background: rgba(255, 255, 255, 0.86) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-color: var(--admin-border) !important;
-  box-shadow: 0 1px 14px rgba(15, 23, 42, 0.04) !important;
+  box-shadow: 0 1px 14px rgba(24, 24, 27, 0.04) !important;
 }
 
 body.bg-slate-100 main {
@@ -173,7 +172,7 @@ body.bg-slate-100 main .rounded-xl {
 
 body.bg-slate-100 main .shadow-sm,
 body.bg-slate-100 main .shadow-lg {
-  box-shadow: 0 8px 26px rgba(30, 41, 59, 0.05) !important;
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.05) !important;
 }
 
 body.bg-slate-100 main .bg-white {
@@ -184,22 +183,22 @@ body.bg-slate-100 main .border-slate-200 {
   border-color: var(--admin-border) !important;
 }
 
-/* Chuyển nút / điểm nhấn xanh cũ sang tông Indigo hiện đại trên các trang admin */
+/* Chuyển nút / điểm nhấn trên các trang admin sang tông xám than */
 body.bg-slate-100 main .bg-emerald-600,
 body.bg-slate-100 header .bg-emerald-600 {
-  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important;
+  background: linear-gradient(135deg, #3f3f46 0%, #18181b 100%) !important;
 }
 
 body.bg-slate-100 main .bg-emerald-600:hover,
 body.bg-slate-100 header .bg-emerald-600:hover {
-  background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%) !important;
+  background: linear-gradient(135deg, #52525b 0%, #27272a 100%) !important;
 }
 
 body.bg-slate-100 main input,
 body.bg-slate-100 main select,
 body.bg-slate-100 main textarea {
   border-radius: 10px !important;
-  border-color: #d6deef !important;
+  border-color: #d4d4d8 !important;
   transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
 }
 
@@ -207,8 +206,8 @@ body.bg-slate-100 main input:focus,
 body.bg-slate-100 main select:focus,
 body.bg-slate-100 main textarea:focus {
   outline: none !important;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
-  border-color: #4f46e5 !important;
+  box-shadow: 0 0 0 3px rgba(63, 63, 70, 0.14) !important;
+  border-color: #3f3f46 !important;
 }
 
 /* ---------- Interactive Controls & Ripple ---------- */
@@ -221,7 +220,7 @@ body.bg-slate-100 main textarea:focus {
 .admin-ripple-wave {
   position: absolute;
   border-radius: 9999px;
-  background: rgba(99, 102, 241, 0.22);
+  background: rgba(82, 82, 91, 0.22);
   transform: scale(0);
   animation: admin-ripple 560ms var(--admin-ease) forwards;
   pointer-events: none;
@@ -229,7 +228,7 @@ body.bg-slate-100 main textarea:focus {
 
 #adminSidebar .admin-ripple-wave,
 .admin-btn-primary .admin-ripple-wave {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.26);
 }
 
 @keyframes admin-ripple {
@@ -257,13 +256,13 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .admin-btn-primary {
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+  background: linear-gradient(135deg, #3f3f46 0%, #18181b 100%);
+  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.22);
 }
 
 .admin-btn-primary:hover {
-  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
-  box-shadow: 0 12px 24px rgba(79, 70, 229, 0.36);
+  background: linear-gradient(135deg, #52525b 0%, #27272a 100%);
+  box-shadow: 0 12px 24px rgba(24, 24, 27, 0.28);
 }
 
 /* ---------- Dashboard Cards & Panels ---------- */
@@ -298,19 +297,19 @@ body.bg-slate-100 main textarea:focus {
   inset: 0 0 auto 0;
   height: 3px;
   border-radius: 16px 16px 0 0;
-  opacity: 0.85;
+  opacity: 0.9;
   transition: height 240ms var(--admin-ease), opacity 240ms var(--admin-ease);
 }
 
-.admin-kpi-card[data-accent="indigo"]::after { background: linear-gradient(90deg, #4f46e5, #818cf8); }
-.admin-kpi-card[data-accent="cyan"]::after { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-.admin-kpi-card[data-accent="violet"]::after { background: linear-gradient(90deg, #7c3aed, #c084fc); }
-.admin-kpi-card[data-accent="amber"]::after { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.admin-kpi-card[data-accent="graphite"]::after { background: linear-gradient(90deg, #18181b, #52525b); }
+.admin-kpi-card[data-accent="steel"]::after { background: linear-gradient(90deg, #3f3f46, #71717a); }
+.admin-kpi-card[data-accent="ash"]::after { background: linear-gradient(90deg, #52525b, #a1a1aa); }
+.admin-kpi-card[data-accent="titanium"]::after { background: linear-gradient(90deg, #27272a, #71717a); }
 
 .admin-kpi-card:hover {
   transform: translateY(-4px);
-  border-color: #c7d2fe !important;
-  box-shadow: 0 16px 34px rgba(79, 70, 229, 0.11) !important;
+  border-color: #c4c6ce !important;
+  box-shadow: 0 16px 32px rgba(24, 24, 27, 0.1) !important;
 }
 
 .admin-kpi-card:active {
@@ -318,11 +317,13 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .admin-kpi-icon {
-  transition: transform 280ms var(--admin-ease), box-shadow 280ms var(--admin-ease);
+  transition: transform 280ms var(--admin-ease), background-color 280ms var(--admin-ease), color 280ms var(--admin-ease);
 }
 
 .admin-kpi-card:hover .admin-kpi-icon {
   transform: scale(1.1) rotate(-5deg);
+  background-color: #27272a !important;
+  color: #ffffff !important;
 }
 
 .admin-panel {
@@ -330,7 +331,7 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .admin-panel:hover {
-  box-shadow: 0 14px 32px rgba(30, 41, 59, 0.08) !important;
+  box-shadow: 0 14px 32px rgba(24, 24, 27, 0.08) !important;
 }
 
 /* ---------- Revenue Bar Chart ---------- */
@@ -353,16 +354,16 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .revenue-bar-wrap:hover {
-  background: rgba(99, 102, 241, 0.06);
+  background: rgba(113, 113, 122, 0.08);
 }
 
 .revenue-bar-wrap.is-selected {
-  background: rgba(79, 70, 229, 0.09);
+  background: rgba(39, 39, 42, 0.1);
 }
 
 .revenue-bar {
-  background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
-  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.22);
+  background: linear-gradient(180deg, #71717a 0%, #27272a 100%);
+  box-shadow: 0 6px 16px rgba(39, 39, 42, 0.2);
   transform-origin: bottom center;
   animation: revenue-bar-rise 680ms var(--admin-ease) backwards;
   transition:
@@ -374,14 +375,14 @@ body.bg-slate-100 main textarea:focus {
 
 .revenue-bar-wrap:hover .revenue-bar,
 .revenue-bar-wrap.is-selected .revenue-bar {
-  background: linear-gradient(180deg, #38bdf8 0%, #4f46e5 100%);
+  background: linear-gradient(180deg, #a1a1aa 0%, #18181b 100%);
   transform: scaleY(1.04) scaleX(1.05);
-  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34);
+  box-shadow: 0 10px 24px rgba(24, 24, 27, 0.3);
 }
 
 .revenue-bar-wrap.is-selected .revenue-amount-tag {
   opacity: 1 !important;
-  color: #4f46e5;
+  color: #18181b;
   transform: translateY(-2px);
 }
 
@@ -395,7 +396,7 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .status-row-link:hover {
-  background: #f5f7ff;
+  background: #f4f4f5;
   transform: translateX(4px);
 }
 
@@ -419,7 +420,7 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .status-row-link:hover .status-progress-fill {
-  filter: brightness(1.08);
+  filter: brightness(1.12);
 }
 
 /* ---------- Recent Bookings Rows & Top Cars ---------- */
@@ -429,8 +430,8 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .booking-row-interactive:hover {
-  background: #f4f6ff !important;
-  box-shadow: inset 3px 0 0 #4f46e5;
+  background: #f4f4f6 !important;
+  box-shadow: inset 3px 0 0 #27272a;
 }
 
 .top-car-item {
@@ -443,10 +444,10 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .top-car-item:hover {
-  background: #f5f7ff !important;
-  border-color: #dbe3fe;
+  background: #f4f4f5 !important;
+  border-color: #d4d4d8;
   transform: translateX(5px);
-  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.08);
+  box-shadow: 0 6px 16px rgba(24, 24, 27, 0.08);
 }
 
 .top-car-item:active {
@@ -454,7 +455,7 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .top-car-item:hover .top-car-chevron {
-  color: #4f46e5;
+  color: #18181b;
   transform: translateX(3px);
 }
 
@@ -473,8 +474,8 @@ body.bg-slate-100 main textarea:focus {
 
 .map-city-btn:hover {
   transform: translateY(-1px);
-  background: #e0e7ff !important;
-  color: #3730a3 !important;
+  background: #e4e4e7 !important;
+  color: #18181b !important;
 }
 
 .map-city-btn:active {
@@ -482,9 +483,9 @@ body.bg-slate-100 main textarea:focus {
 }
 
 .map-city-btn.is-active {
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+  background: linear-gradient(135deg, #3f3f46 0%, #18181b 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+  box-shadow: 0 6px 16px rgba(24, 24, 27, 0.24);
 }
 
 /* ---------- Notifications Panel ---------- */
@@ -501,7 +502,7 @@ body.bg-slate-100 main textarea:focus {
 }
 
 [data-notification-items] a:hover {
-  background: #f4f6ff;
+  background: #f4f4f5;
   transform: translateX(2px);
 }
 
@@ -517,25 +518,25 @@ body.bg-slate-100 main textarea:focus {
 
 /* ---------- Dark Mode Overrides ---------- */
 html[data-theme="dark"] body.bg-slate-100 {
-  background: #0b1120 !important;
-  color: #e2e8f0 !important;
+  background: #111114 !important;
+  color: #e4e4e7 !important;
 }
 
 html[data-theme="dark"] .status-row-link:hover,
 html[data-theme="dark"] .top-car-item:hover,
 html[data-theme="dark"] .booking-row-interactive:hover {
-  background: rgba(79, 70, 229, 0.14) !important;
-  border-color: rgba(129, 140, 248, 0.28);
+  background: rgba(161, 161, 170, 0.12) !important;
+  border-color: rgba(161, 161, 170, 0.25);
 }
 
 html[data-theme="dark"] .revenue-bar-wrap:hover,
 html[data-theme="dark"] .revenue-bar-wrap.is-selected {
-  background: rgba(99, 102, 241, 0.16);
+  background: rgba(161, 161, 170, 0.14);
 }
 
 html[data-theme="dark"] .map-city-btn:hover {
-  background: rgba(99, 102, 241, 0.24) !important;
-  color: #c7d2fe !important;
+  background: rgba(161, 161, 170, 0.22) !important;
+  color: #fafafa !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -544,5 +545,21 @@ html[data-theme="dark"] .map-city-btn:hover {
   .status-progress-fill,
   [data-notification-panel].is-open {
     animation: none !important;
+  }
+}
+
+@media print {
+  #adminSidebar,
+  #sidebarOverlay,
+  body.bg-slate-100 header,
+  .no-print {
+    display: none !important;
+  }
+  body.bg-slate-100,
+  body.bg-slate-100 main {
+    background: #ffffff !important;
+  }
+  .lg\:pl-64 {
+    padding-left: 0 !important;
   }
 }

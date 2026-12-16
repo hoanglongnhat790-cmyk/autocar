@@ -253,13 +253,21 @@ $plateTypeLabels = [
         </div>
 
         <div class="grid grid-cols-2 gap-3">
+          <?php
+            $pickupDefault = !empty($prefillPickup) && strtotime($prefillPickup) !== false
+                ? date('Y-m-d\TH:i', strtotime($prefillPickup))
+                : date('Y-m-d\TH:00', strtotime('+1 day'));
+            $returnDefault = !empty($prefillReturn) && strtotime($prefillReturn) !== false
+                ? date('Y-m-d\TH:i', strtotime($prefillReturn))
+                : date('Y-m-d\TH:00', strtotime('+3 days'));
+          ?>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1"><?= e(t('Nhận xe *')) ?></label>
-            <input type="datetime-local" name="pickup_date" id="pickup_date" required value="<?= date('Y-m-d\TH:00', strtotime('+1 day')) ?>" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 text-xs" />
+            <input type="datetime-local" name="pickup_date" id="pickup_date" required value="<?= e($pickupDefault) ?>" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1"><?= e(t('Trả xe *')) ?></label>
-            <input type="datetime-local" name="return_date" id="return_date" required value="<?= date('Y-m-d\TH:00', strtotime('+3 days')) ?>" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 text-xs" />
+            <input type="datetime-local" name="return_date" id="return_date" required value="<?= e($returnDefault) ?>" class="w-full h-10 px-2.5 rounded-xl border border-slate-200 text-xs" />
           </div>
         </div>
 
@@ -427,6 +435,41 @@ $plateTypeLabels = [
     </div>
     <script src="<?= base_url('/js/face-verification.js') ?>?v=<?= (int)filemtime(__DIR__ . '/../../../public/js/face-verification.js') ?>" defer></script>
   </div>
+
+  <!-- Đánh giá từ khách hàng -->
+  <section class="mt-10 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900"><?= e(t('Đánh giá từ khách hàng')) ?></h2>
+        <p class="text-xs text-slate-500 mt-0.5"><?= e(t('Nhận xét thực tế từ khách hàng đã hoàn thành chuyến thuê xe.')) ?></p>
+      </div>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold border border-amber-200">
+        <i class="fa-solid fa-star text-amber-500"></i> <?= e($car['rating']) ?> / 5 (<?= count($reviews ?? []) ?> <?= e(t('đánh giá')) ?>)
+      </span>
+    </div>
+    <?php if (empty($reviews)): ?>
+      <p class="text-sm text-slate-500"><?= e(t('Chưa có đánh giá chi tiết cho mẫu xe này. Hãy đặt xe và trải nghiệm để trở thành người đầu tiên đánh giá!')) ?></p>
+    <?php else: ?>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <?php foreach ($reviews as $rv): ?>
+          <article class="p-4 rounded-xl border border-slate-100 bg-slate-50/70">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <strong class="text-sm text-slate-900"><?= e($rv['reviewer_name']) ?></strong>
+              <span class="text-amber-500 text-xs font-bold">
+                <?php for ($s = 1; $s <= 5; $s++): ?>
+                  <i class="fa-<?= $s <= (int)$rv['rating'] ? 'solid' : 'regular' ?> fa-star"></i>
+                <?php endfor; ?>
+              </span>
+            </div>
+            <?php if (!empty($rv['comment'])): ?>
+              <p class="text-xs text-slate-600 leading-relaxed"><?= e($rv['comment']) ?></p>
+            <?php endif; ?>
+            <p class="text-[11px] text-slate-400 mt-2">#<?= e($rv['booking_code']) ?> • <?= format_date($rv['created_at'], 'd/m/Y') ?></p>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  </section>
 
   <!-- Xe tương tự -->
   <?php if (!empty($relatedCars)): ?>

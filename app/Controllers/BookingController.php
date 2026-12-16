@@ -6,6 +6,7 @@ use App\Models\AccountModel;
 use App\Models\BookingModel;
 use App\Models\CarModel;
 use App\Models\CustomerModel;
+use App\Models\ReviewModel;
 
 class BookingController extends Controller {
     private BookingModel $bookingModel;
@@ -169,15 +170,105 @@ class BookingController extends Controller {
 
     public function index(): void {
         $customerId = $this->currentCustomerId();
-        if ($customerId <= 0) {
-            flash('error', 'Vui lòng hoàn thiện hồ sơ khách hàng trước khi theo dõi đơn thuê.');
-            $this->redirect('/profile');
+        if ($customerId > 0) {
+            $bookings = $this->bookingModel->getByCustomer($customerId);
+            $bookingIds = array_map(static fn (array $b): int => (int)$b['id'], $bookings);
+            $reviewedBookingIds = (new ReviewModel())->getReviewedBookingIds($bookingIds);
+            $this->view('bookings/index', [
+                'title' => 'Đơn thuê của tôi - VietCar',
+                'bookings' => $bookings,
+                'reviewedBookingIds' => $reviewedBookingIds,
+                'isLoggedIn' => true,
+                'isGuestLookup' => false,
+                'lookupCode' => '',
+                'lookupPhone' => '',
+                'lookupError' => '',
+                'hasLookupSubmitted' => false,
+            ]);
+            return;
         }
+
+        $hasAccountSession = !empty($_SESSION['customer_account_id']);
+        $lookupCode = strtoupper(ltrim(trim((string)($_GET['code'] ?? '')), '#'));
+        $lookupPhone = trim((string)($_GET['phone'] ?? ''));
+        $hasSubmitted = isset($_GET['code']) || isset($_GET['phone']);
+        $lookupError = '';
+        $bookings = [];
+
+        if ($hasSubmitted) {
+            if ($lookupCode === '' || $lookupPhone === '') {
+                $lookupError = 'Vui lòng nhập đầy đủ mã đơn thuê và số điện thoại đặt xe.';
+            } elseif (normalize_contact_phone($lookupPhone) === null) {
+                $lookupError = 'Số điện thoại không hợp lệ.';
+            } else {
+                $found = $this->bookingModel->findByCodeAndPhone($lookupCode, $lookupPhone);
+                if ($found) {
+                    $bookings = [$found];
+                } else {
+                    $lookupError = 'Không tìm thấy đơn thuê khớp với mã đơn và số điện thoại đã nhập.';
+                }
+            }
+        }
+
         $this->view('bookings/index', [
-            'title' => 'Đơn thuê của tôi - VietCar',
-            'bookings' => $this->bookingModel->getByCustomer($customerId),
-            'isLoggedIn' => true
+            'title' => 'Tra cứu đơn thuê - VietCar',
+            'bookings' => $bookings,
+            'isLoggedIn' => $hasAccountSession,
+            'isGuestLookup' => true,
+            'lookupCode' => $lookupCode,
+            'lookupPhone' => $lookupPhone,
+            'lookupError' => $lookupError,
+            'hasLookupSubmitted' => $hasSubmitted,
         ]);
+    }
+
+    public function detail(): void {
+        $customerId = $this->currentCustomerId();
+        if ($customerId <= 0) {
+            flash('error', 'Vui lòng đăng nhập và hoàn thiện hồ sơ để xem chi tiết đơn.');
+            $this->redirect('/login?redirect=/bookings');
+        }
+        $id = (int)($_GET['id'] ?? 0);
+        $booking = $id > 0 ? $this->bookingModel->findById($id) : null;
+        if (!$booking || (int)($booking['customer_id'] ?? 0) !== $customerId) {
+            flash('error', 'Không tìm thấy đơn thuê thuộc tài khoản của bạn.');
+            $this->redirect('/bookings');
+        }
+
+        $this->view('bookings/detail', [
+            'title' => 'Chi tiết đơn #' . $booking['booking_code'] . ' - VietCar',
+            'booking' => $booking,
+            'logs' => $this->bookingModel->getStatusLogs($id),
+            'inspection' => $this->bookingModel->getInspection($id),
+            'review' => (new ReviewModel())->findByBooking($id),
+        ]);
+    }
+
+    public function submitReview(): void {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !verify_csrf($_POST['csrf_token'] ?? null)) {
+            flash('error', 'Phiên làm việc hết hạn, vui lòng thử lại.');
+            $this->redirect('/bookings');
+        }
+        $customerId = $this->currentCustomerId();
+        $bookingId = (int)($_POST['booking_id'] ?? 0);
+        $rating = (int)($_POST['rating'] ?? 5);
+        $comment = trim((string)($_POST['comment'] ?? ''));
+
+        if ($customerId <= 0 || $bookingId <= 0) {
+            flash('error', 'Không thể gửi đánh giá cho đơn này.');
+            $this->redirect('/bookings');
+        }
+        if ($rating < 1 || $rating > 5) {
+            flash('error', 'Điểm đánh giá phải từ 1 đến 5 sao.');
+            $this->redirect('/bookings/detail?id=' . $bookingId);
+        }
+
+        if ((new ReviewModel())->createForBooking($bookingId, $customerId, $rating, $comment)) {
+            flash('success', 'Cảm ơn bạn đã gửi đánh giá chuyến đi!');
+        } else {
+            flash('error', 'Chỉ có thể đánh giá một lần sau khi đơn đã hoàn thành.');
+        }
+        $this->redirect('/bookings/detail?id=' . $bookingId);
     }
 
     public function cancel(): void {

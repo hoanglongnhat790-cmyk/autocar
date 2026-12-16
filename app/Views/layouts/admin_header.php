@@ -1,22 +1,24 @@
 <?php
 $adminName = e($_SESSION['admin_name'] ?? 'Admin');
 $adminRole = $_SESSION['admin_role'] ?? 'admin';
+$isAdminRole = $adminRole === 'admin';
 $navGroups = [
     'CHUNG' => [
         ['/admin', 'Tổng quan', 'fa-gauge-high'],
     ],
-    'ĐỘI XE' => [
+    'ĐỘI XE' => array_values(array_filter([
         ['/admin/cars', 'Quản lý xe', 'fa-car-side'],
-        ['/admin/colors', 'Màu xe', 'fa-palette'],
-    ],
-    'ĐƠN HÀNG & ƯU ĐÃI' => [
+        $isAdminRole ? ['/admin/colors', 'Màu xe', 'fa-palette'] : null,
+    ])),
+    'ĐƠN HÀNG & ƯU ĐÃI' => array_values(array_filter([
         ['/admin/bookings', 'Đơn thuê', 'fa-file-invoice'],
-        ['/admin/promotions', 'Voucher', 'fa-ticket'],
-    ],
-    'KHÁCH HÀNG' => [
+        $isAdminRole ? ['/admin/promotions', 'Voucher', 'fa-ticket'] : null,
+        ['/admin/support', 'Hỗ trợ', 'fa-headset'],
+    ])),
+    'KHÁCH HÀNG' => array_values(array_filter([
         ['/admin/customers', 'Khách hàng', 'fa-users'],
-        ['/admin/accounts', 'Tài khoản', 'fa-user-shield'],
-    ],
+        $isAdminRole ? ['/admin/accounts', 'Tài khoản', 'fa-user-shield'] : null,
+    ])),
     'KHÁC' => [
         ['/', 'Trang khách hàng', 'fa-arrow-up-right-from-square'],
     ],
@@ -79,7 +81,7 @@ $navGroups = [
 
     <div class="p-4 border-t border-white/10 shrink-0">
       <div class="flex items-center gap-3 px-2 py-2 rounded-xl bg-white/5 border border-white/10">
-        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-sky-500 text-white flex items-center justify-center text-xs font-extrabold uppercase shadow-md shadow-indigo-950/50">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-zinc-500 to-zinc-800 text-white flex items-center justify-center text-xs font-extrabold uppercase shadow-md shadow-black/40 border border-white/15">
           <?= e(mb_strtoupper(mb_substr((string)($_SESSION['admin_name'] ?? 'Admin'), 0, 1, 'UTF-8'), 'UTF-8')) ?>
         </div>
         <div class="min-w-0">
@@ -108,30 +110,30 @@ $navGroups = [
              data-notification-endpoint="<?= e(base_url('/admin/bookings/notifications')) ?>"
              data-booking-detail-url="<?= e(base_url('/admin/bookings/detail')) ?>">
           <button type="button" data-notification-toggle data-ripple aria-expanded="false" aria-label="Thông báo đơn thuê"
-                  class="admin-btn relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200"
+                  class="admin-btn relative flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 hover:border-zinc-300"
                   title="Đơn thuê mới">
             <i class="fa-regular fa-bell" aria-hidden="true"></i>
-            <span data-notification-count hidden class="absolute -right-1 -top-1 min-w-4 rounded-full bg-rose-600 px-1 text-center text-[10px] font-extrabold leading-4 text-white">0</span>
+            <span data-notification-count hidden class="absolute -right-1 -top-1 min-w-4 rounded-full bg-zinc-800 px-1 text-center text-[10px] font-extrabold leading-4 text-white">0</span>
           </button>
           <div data-notification-panel hidden role="region" aria-label="Thông báo đặt xe mới"
-               class="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+               class="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl">
+            <div class="flex items-center justify-between border-b border-zinc-100 px-4 py-3">
               <div>
-                <p class="text-sm font-extrabold text-slate-900">Đơn thuê mới</p>
-                <p data-notification-summary class="text-xs text-slate-500">Đang kiểm tra...</p>
+                <p class="text-sm font-extrabold text-zinc-900">Đơn thuê mới</p>
+                <p data-notification-summary class="text-xs text-zinc-500">Đang kiểm tra...</p>
               </div>
-              <a href="<?= e(base_url('/admin/bookings?status=pending')) ?>" class="text-xs font-bold text-indigo-600 hover:underline">Xem tất cả</a>
+              <a href="<?= e(base_url('/admin/bookings?status=pending')) ?>" class="text-xs font-bold text-zinc-700 hover:text-zinc-900 hover:underline">Xem tất cả</a>
             </div>
             <div data-notification-items class="max-h-80 overflow-y-auto">
-              <p class="px-4 py-5 text-center text-xs text-slate-500">Đang tải thông báo...</p>
+              <p class="px-4 py-5 text-center text-xs text-zinc-500">Đang tải thông báo...</p>
             </div>
           </div>
         </div>
-        <button type="button" data-theme-toggle data-ripple class="theme-toggle admin-btn h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200" aria-label="Chuyển sang chế độ tối" title="Đổi giao diện sáng/tối">
+        <button type="button" data-theme-toggle data-ripple class="theme-toggle admin-btn h-9 w-9 rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 hover:border-zinc-300" aria-label="Chuyển sang chế độ tối" title="Đổi giao diện sáng/tối">
           <i class="fa-solid fa-moon" aria-hidden="true"></i>
         </button>
-        <span class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-bold">
-          <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span> Hệ thống online
+        <span class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-zinc-700 animate-pulse"></span> Hệ thống online
         </span>
         <form method="POST" action="<?= base_url('/admin/logout') ?>" class="sm:hidden">
           <?= csrf_field() ?><button type="submit" class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center"><i class="fa-solid fa-right-from-bracket text-xs"></i></button>

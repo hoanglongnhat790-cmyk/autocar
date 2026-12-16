@@ -7,6 +7,7 @@ use App\Models\CarModel;
 use App\Models\CarVariantModel;
 use App\Models\CustomerModel;
 use App\Models\FavoriteModel;
+use App\Models\ReviewModel;
 
 class CarController extends Controller {
     private CarModel $carModel;
@@ -29,15 +30,17 @@ class CarController extends Controller {
         $maxPrice = isset($_GET['max_price']) ? (int)$_GET['max_price'] : 3000000;
 
         $filters = [
-            'city'      => is_string($_GET['city'] ?? null) ? $_GET['city'] : 'all',
-            'category'  => is_string($_GET['category'] ?? null) ? $_GET['category'] : 'all',
-            'brands'    => $brands,
-            'fuel'      => is_string($_GET['fuel'] ?? null) ? $_GET['fuel'] : 'all',
-            'color'     => is_string($_GET['color'] ?? null) && trim($_GET['color']) !== '' ? trim($_GET['color']) : 'all',
-            'max_price' => $maxPrice > 0 ? $maxPrice : 3000000,
-            'features'  => $features,
-            'q'         => is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '',
-            'sort'      => in_array($_GET['sort'] ?? '', ['newest', 'price_asc', 'price_desc'], true) ? $_GET['sort'] : 'newest',
+            'city'        => is_string($_GET['city'] ?? null) ? $_GET['city'] : 'all',
+            'category'    => is_string($_GET['category'] ?? null) ? $_GET['category'] : 'all',
+            'brands'      => $brands,
+            'fuel'        => is_string($_GET['fuel'] ?? null) ? $_GET['fuel'] : 'all',
+            'color'       => is_string($_GET['color'] ?? null) && trim($_GET['color']) !== '' ? trim($_GET['color']) : 'all',
+            'max_price'   => $maxPrice > 0 ? $maxPrice : 3000000,
+            'features'    => $features,
+            'q'           => is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '',
+            'pickup_date' => is_string($_GET['pickup_date'] ?? null) ? trim($_GET['pickup_date']) : '',
+            'return_date' => is_string($_GET['return_date'] ?? null) ? trim($_GET['return_date']) : '',
+            'sort'        => in_array($_GET['sort'] ?? '', ['newest', 'price_asc', 'price_desc'], true) ? $_GET['sort'] : 'newest',
         ];
         $page = max(1, (int)($_GET['page'] ?? 1));
         $pagination = $this->carModel->getFilteredPage($filters, $page);
@@ -71,6 +74,9 @@ class CarController extends Controller {
             : '';
         $favoriteCarIds = $customerId > 0 ? $this->favoriteModel->getFavoriteCarIds($customerId, [$id]) : [];
 
+        $prefillPickup = is_string($_GET['pickup_date'] ?? null) ? trim($_GET['pickup_date']) : '';
+        $prefillReturn = is_string($_GET['return_date'] ?? null) ? trim($_GET['return_date']) : '';
+
         $this->view('cars/detail', [
             'title'          => $car['name'] . ' - Chi tiết & Đặt xe tự lái',
             'car'            => $car,
@@ -79,6 +85,9 @@ class CarController extends Controller {
             'variants'       => $this->variantModel->getActiveByCar($id),
             'loggedCustomer' => $loggedCustomer,
             'isFavorite'     => in_array($id, $favoriteCarIds, true),
+            'reviews'        => (new ReviewModel())->getByCar($id),
+            'prefillPickup'  => $prefillPickup,
+            'prefillReturn'  => $prefillReturn,
             'relatedCars'    => $this->carModel->getRelated($id, 3),
             'colorHexMap'    => $this->colorModel->getHexMap(),
         ]);

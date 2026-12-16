@@ -9,8 +9,8 @@ class AccountModel {
 
     private const FILLABLE = ['customer_id', 'username', 'email', 'password_hash', 'role', 'status'];
 
-    public function __construct() {
-        $this->db = Database::getConnection();
+    public function __construct(?PDO $db = null) {
+        $this->db = $db ?? Database::getConnection();
     }
 
     public function getAll(array $filters = []): array {
@@ -172,6 +172,81 @@ class AccountModel {
 
     public function delete(int $id): bool {
         return $this->db->prepare("DELETE FROM accounts WHERE id = :id")->execute([':id' => $id]);
+    }
+
+    /** Tạo token đặt lại mật khẩu (30 phút) cho tài khoản đang hoạt động. */
+    public function createPasswordResetToken(int $accountId): string {
+        $token = bin2hex(random_bytes(24));
+        $tokenHash = hash('sha256', $token);
+
+        $this->db->prepare("UPDATE password_resets SET used_at = NOW() WHERE account_id = :id AND used_at IS NULL")
+            ->execute([':id' => $accountId]);
+        $this->db->prepare(
+            "INSERT INTO password_resets (account_id, token_hash, expires_at) VALUES (:id, :hash, DATE_ADD(NOW(), INTERVAL 30 MINUTE))"
+        )->execute([
+            ':id' => $accountId,
+            ':hash' => $tokenHash,
+        ]);
+
+        return $token;
+    }
+
+    public function findValidResetToken(string $token): ?array {
+        $token = trim($token);
+        if ($token === '') {
+            return null;
+        }
+        $stmt = $this->db->prepare(
+            "SELECT pr.id AS reset_id, pr.account_id, pr.expires_at, ac.username, ac.email, ac.role, ac.status
+             FROM password_resets pr
+             JOIN accounts ac ON ac.id = pr.account_id
+             WHERE pr.token_hash = :hash
+               AND pr.used_at IS NULL
+               AND pr.expires_at > NOW()
+             LIMIT 1"
+        );
+        $stmt->execute([':hash' => hash('sha256', $token)]);
+        $row = $stmt->fetch();
+        if (!$row || $row['status'] !== 'active') {
+            return null;
+        }
+        return $row;
+    }
+
+    public function consumeResetTokenAndUpdatePassword(string $token, string $newPassword): bool {
+        $this->db->beginTransaction();
+        try {
+            $tokenHash = hash('sha256', trim($token));
+            $stmt = $this->db->prepare(
+                "SELECT pr.id, pr.account_id
+                 FROM password_resets pr
+                 JOIN accounts ac ON ac.id = pr.account_id
+                 WHERE pr.token_hash = :hash
+                   AND pr.used_at IS NULL
+                   AND pr.expires_at > NOW()
+                   AND ac.status = 'active'
+                 LIMIT 1 FOR UPDATE"
+            );
+            $stmt->execute([':hash' => $tokenHash]);
+            $row = $stmt->fetch();
+            if (!$row) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+            $this->db->prepare("UPDATE accounts SET password_hash = :pw WHERE id = :id")
+                ->execute([':pw' => $hash, ':id' => (int)$row['account_id']]);
+            $this->db->prepare("UPDATE password_resets SET used_at = NOW() WHERE id = :rid")
+                ->execute([':rid' => (int)$row['id']]);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
 

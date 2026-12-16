@@ -12,6 +12,9 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- Xóa bảng con trước, bảng cha sau để tránh lỗi khóa ngoại (#3730) khi import lại
+DROP TABLE IF EXISTS car_reviews;
+DROP TABLE IF EXISTS support_tickets;
+DROP TABLE IF EXISTS password_resets;
 DROP TABLE IF EXISTS booking_inspections;
 DROP TABLE IF EXISTS booking_status_logs;
 DROP TABLE IF EXISTS momo_payment_orders;
@@ -274,6 +277,56 @@ CREATE TABLE promotions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+-- 6. Khôi phục mật khẩu, Hỗ trợ khách hàng & Đánh giá xe
+-- ------------------------------------------------------------
+CREATE TABLE password_resets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    account_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_password_resets_token (token_hash),
+    KEY idx_password_resets_account (account_id, expires_at),
+    CONSTRAINT fk_password_resets_account FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE support_tickets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT DEFAULT NULL,
+    booking_code VARCHAR(20) DEFAULT '',
+    name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    email VARCHAR(120) DEFAULT '',
+    subject VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+    status ENUM('open', 'in_progress', 'resolved') NOT NULL DEFAULT 'open',
+    admin_reply TEXT,
+    replied_by VARCHAR(50) DEFAULT NULL,
+    replied_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_support_tickets_status (status, created_at),
+    KEY fk_support_tickets_customer (customer_id),
+    CONSTRAINT fk_support_tickets_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE car_reviews (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id INT NOT NULL,
+    car_id INT NOT NULL,
+    customer_id INT DEFAULT NULL,
+    reviewer_name VARCHAR(100) NOT NULL,
+    rating TINYINT NOT NULL,
+    comment TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_car_reviews_booking (booking_id),
+    KEY idx_car_reviews_car (car_id, created_at),
+    CONSTRAINT fk_car_reviews_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
+    CONSTRAINT fk_car_reviews_car FOREIGN KEY (car_id) REFERENCES cars(id) ON DELETE CASCADE,
+    CONSTRAINT fk_car_reviews_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 -- Dữ liệu mẫu
 -- Mật khẩu demo: admin@gmail.com / 123456  •  staff / 123456  •  minh.nguyen / 123456
 -- ------------------------------------------------------------
@@ -334,3 +387,9 @@ INSERT INTO booking_status_logs (booking_id, from_status, to_status, note, chang
 (3, NULL, 'pending', 'Chờ thanh toán / xác nhận', 'system', '2026-11-24 08:45:00'),
 (4, NULL, 'confirmed', 'Đơn mới được tạo', 'system', '2026-09-28 11:20:00'),
 (4, 'confirmed', 'cancelled', 'Khách hủy chuyến', 'staff', '2026-10-01 09:00:00');
+
+INSERT INTO car_reviews (booking_id, car_id, customer_id, reviewer_name, rating, comment, created_at) VALUES
+(1, 1, 1, 'Nguyễn Văn Minh', 5, 'Xe sạch sẽ, vận hành êm, giao nhận đúng giờ tại sân bay.', '2026-10-23 11:30:00');
+
+INSERT INTO support_tickets (customer_id, booking_code, name, phone, email, subject, message, status, admin_reply, replied_by, replied_at) VALUES
+(2, 'VC2026002', 'Trần Thị Hoa', '0987654321', 'hoa.tran@example.com', 'Xác nhận điểm nhận xe', 'Nhờ nhân viên xác nhận giúp mình thời gian nhận xe sáng 25/11.', 'resolved', 'Đã xác nhận với khách qua điện thoại, xe sẵn sàng lúc 09:00.', 'staff', '2026-11-22 15:00:00');

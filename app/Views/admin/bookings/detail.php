@@ -15,13 +15,16 @@ $onlineGatewayLabel = $onlineGateway === 'sepay' ? 'SePay' : 'MoMo';
 
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
   <div class="flex items-center gap-3">
-    <a href="<?= base_url('/admin/bookings') ?>" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></a>
+    <a href="<?= base_url('/admin/bookings') ?>" class="no-print w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-zinc-900 flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></a>
     <div>
       <h2 class="text-2xl font-extrabold text-slate-900">Chi tiết đơn #<?= e($booking['booking_code']) ?></h2>
       <p class="text-sm text-slate-500 mt-0.5">Tạo ngày <?= format_date($booking['created_at']) ?> • <?= status_badge($booking['status']) ?></p>
     </div>
   </div>
-  <div class="flex flex-wrap gap-2">
+  <div class="flex flex-wrap gap-2 no-print">
+    <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">
+      <i class="fa-solid fa-print mr-1"></i> In hóa đơn / Đơn thuê
+    </button>
     <?php if (in_array($booking['status'], ['confirmed', 'in_rental', 'completed'], true)): ?>
       <a href="<?= base_url('/admin/bookings/inspection?booking_id=' . (int)$booking['id']) ?>" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">Biên bản bàn giao</a>
     <?php endif; ?>

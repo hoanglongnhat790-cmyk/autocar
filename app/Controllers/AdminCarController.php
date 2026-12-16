@@ -322,6 +322,7 @@ class AdminCarController extends AdminBaseController {
     }
 
     public function delete(): void {
+        $this->requireAdminRole();
         $this->requirePost();
         $id = (int)($_POST['id'] ?? ($_POST['car_id'] ?? 0));
         $car = $id > 0 ? $this->carModel->findById($id) : null;

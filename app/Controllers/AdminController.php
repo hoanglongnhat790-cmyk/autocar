@@ -4,6 +4,7 @@ namespace App\Controllers;
 use App\Models\BookingModel;
 use App\Models\CarModel;
 use App\Models\DashboardModel;
+use App\Models\SupportTicketModel;
 
 class AdminController extends AdminBaseController {
     public function index(): void {
@@ -15,7 +16,9 @@ class AdminController extends AdminBaseController {
             'revenueMonths' => $dashboard->getRevenueByMonth(),
             'topCars'       => $dashboard->getTopCars(),
             'carStatus'     => (new CarModel())->getStatusCounts(),
-            'recentBookings'=> (new BookingModel())->getRecent(6)
+            'recentBookings'=> (new BookingModel())->getRecent(6),
+            'expiringDocs'  => $dashboard->getExpiringDocuments(30),
+            'openSupportTickets' => (new SupportTicketModel())->getStats()['open'],
         ]);
     }
 
