@@ -28,14 +28,14 @@ final class FeatureUpgradeTest extends TestCase {
         $overlap = $carModel->getFilteredPage([
             'pickup_date' => '2026-12-02T08:00',
             'return_date' => '2026-12-03T08:00',
-        ], 1, 20);
+        ], 1, 50);
         $ids = array_map(static fn (array $c): int => (int)$c['id'], $overlap['cars']);
         $this->assertFalse(in_array(4, $ids, true));
 
         $freePeriod = $carModel->getFilteredPage([
             'pickup_date' => '2027-02-01T08:00',
             'return_date' => '2027-02-03T08:00',
-        ], 1, 20);
+        ], 1, 50);
         $freeIds = array_map(static fn (array $c): int => (int)$c['id'], $freePeriod['cars']);
         $this->assertTrue(in_array(4, $freeIds, true));
     }

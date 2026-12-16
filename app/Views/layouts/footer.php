@@ -31,6 +31,6 @@
     <span><?= e(t('Hỗ trợ')) ?></span>
   </a>
   <script src="<?= base_url('js/main.js') ?>?v=<?= (int)filemtime(__DIR__ . '/../../../public/js/main.js') ?>"></script>
-  <script src="<?= base_url('js/home-banner.js') ?>?v=<?= (int)filemtime(__DIR__ . '/../../../public/js/home-banner.js') ?>"></script>
+  <script src="<?= base_url('js/vietcar-intro.js') ?>?v=<?= (int)filemtime(__DIR__ . '/../../../public/js/vietcar-intro.js') ?>"></script>
 </body>
 </html>

@@ -1,34 +1,19 @@
-<?php
-$bannerImages = [
-  'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1600&h=550&q=85',
-  'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1600&q=85',
-  'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1600&q=85',
-];
-?>
-<!-- Hero & Thanh tìm kiếm cơ bản -->
-<section class="home-hero" data-home-banner role="region" aria-roledescription="carousel" aria-label="Các mẫu xe VietCar">
+<!-- Hero Video Intro trực tiếp -->
+<section class="home-hero" data-home-banner role="region" aria-label="Video giới thiệu VietCar">
   <div class="home-hero__slides">
-    <?php foreach ($bannerImages as $index => $bannerImage): ?>
-      <div
-        class="home-hero__slide<?= $index === 0 ? ' is-active' : '' ?>"
-        data-banner-slide
-        aria-hidden="<?= $index === 0 ? 'false' : 'true' ?>"
-      >
-        <img
-          src="<?= e($bannerImage) ?>"
-          alt=""
-          aria-hidden="true"
-          <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>
-        />
-      </div>
-    <?php endforeach; ?>
+    <canvas class="home-hero__video-canvas" data-hero-intro-canvas aria-hidden="true"></canvas>
     <div class="home-hero__shade" aria-hidden="true"></div>
+    <div class="home-hero__flare" aria-hidden="true"></div>
   </div>
 
   <div class="home-hero__content">
     <div class="home-hero__copy">
-      <p class="home-hero__eyebrow"><span></span> VietCar · <?= e(t('Thuê xe tự lái')) ?></p>
-      <h1><?= e(t('Chọn xe ưng ý.')) ?><br /><span><?= e(t('Tự do mọi hành trình.')) ?></span></h1>
+      <p class="home-hero__eyebrow">
+        <span></span>
+        VietCar · <?= e(t('Thuê xe tự lái')) ?>
+        <em class="home-hero__scene-pill" data-hero-chapter>01 / 04 · KHỞI NGUỒN HÀNH TRÌNH</em>
+      </p>
+      <h1 class="home-hero__headline"><?= e(t('Chọn xe ưng ý.')) ?><br /><span><?= e(t('Tự do mọi hành trình.')) ?></span></h1>
       <p class="home-hero__description"><?= e(t('Khám phá các mẫu xe đang sẵn sàng, xem thông tin rõ ràng và đặt lịch thuận tiện.')) ?></p>
       <form method="GET" action="<?= base_url('/') ?>" class="home-hero__search" role="search">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -37,21 +22,27 @@ $bannerImages = [
       </form>
     </div>
 
-    <?php if (count($bannerImages) > 1): ?>
-      <div class="home-hero__controls" aria-label="<?= e(t('Điều khiển banner')) ?>">
-        <button type="button" data-banner-prev aria-label="<?= e(t('Ảnh xe trước')) ?>"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-        <div class="home-hero__dots">
-          <?php foreach ($bannerImages as $index => $bannerImage): ?>
-            <button type="button" data-banner-dot="<?= $index ?>" aria-label="<?= e(t('Xem ảnh xe')) ?> <?= $index + 1 ?>" aria-current="<?= $index === 0 ? 'true' : 'false' ?>"></button>
-          <?php endforeach; ?>
-        </div>
-        <button type="button" data-banner-next aria-label="<?= e(t('Ảnh xe tiếp theo')) ?>"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button type="button" data-banner-toggle aria-pressed="false" aria-label="<?= e(t('Tạm dừng tự chuyển banner')) ?>" title="<?= e(t('Tạm dừng tự chuyển banner')) ?>">
-          <i class="fa-solid fa-pause" aria-hidden="true"></i>
-        </button>
+    <div class="home-hero__controls" aria-label="<?= e(t('Điều khiển video intro')) ?>">
+      <button type="button" data-hero-play-toggle aria-pressed="false" aria-label="<?= e(t('Tạm dừng intro')) ?>" title="<?= e(t('Tạm dừng / Phát tiếp intro')) ?>">
+        <i class="fa-solid fa-pause" aria-hidden="true"></i>
+      </button>
+      <div class="home-hero__dots">
+        <button type="button" data-hero-chapter-dot="0" aria-label="Chương 1" aria-current="true"></button>
+        <button type="button" data-hero-chapter-dot="1" aria-label="Chương 2" aria-current="false"></button>
+        <button type="button" data-hero-chapter-dot="2" aria-label="Chương 3" aria-current="false"></button>
+        <button type="button" data-hero-chapter-dot="3" aria-label="Chương 4" aria-current="false"></button>
       </div>
-    <?php endif; ?>
+      <button type="button" data-hero-mute-toggle class="home-hero__voice-btn" aria-pressed="false" aria-label="<?= e(t('Bật hoặc tắt giọng đọc AI')) ?>" title="<?= e(t('Bật / Tắt giọng đọc AI và nhạc nền')) ?>">
+        <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+        <span><?= e(t('Bật giọng AI')) ?></span>
+      </button>
+      <select data-hero-voice-select class="home-hero__voice-select" aria-label="<?= e(t('Chọn giọng đọc AI')) ?>" title="<?= e(t('Chọn giọng đọc AI')) ?>">
+        <option value="auto-en">English AI (Auto)</option>
+      </select>
+    </div>
+    <p class="home-hero__subtitle" data-hero-subtitle hidden aria-live="polite"></p>
   </div>
+  <div class="home-hero__progress" aria-hidden="true"><span data-hero-progress></span></div>
 </section>
 
 <section class="home-benefits" aria-labelledby="home-benefits-title">
@@ -123,7 +114,7 @@ $bannerImages = [
         <label class="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-3"><?= e(t('Hãng xe')) ?></label>
         <div class="grid grid-cols-2 gap-2.5 text-sm">
           <?php 
-          $brandList = ['VinFast', 'Mazda', 'Toyota', 'Hyundai', 'Mercedes', 'Ford', 'Kia'];
+          $brandList = ['VinFast', 'Mazda', 'Toyota', 'Hyundai', 'Mercedes', 'Ford', 'Kia', 'Honda', 'Mitsubishi'];
           foreach ($brandList as $b): 
             $isChecked = in_array($b, $filters['brands'] ?? []) ? 'checked' : '';
           ?>
