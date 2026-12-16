@@ -2,29 +2,20 @@
 namespace App\Controllers;
 
 use App\Core\Controller;
-<<<<<<< HEAD
 use App\Models\AccountModel;
 use App\Models\BookingModel;
 use App\Models\CarModel;
 use App\Models\CustomerModel;
-=======
-use App\Models\BookingModel;
-use App\Models\CarModel;
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
 
 class BookingController extends Controller {
     private BookingModel $bookingModel;
     private CarModel $carModel;
-<<<<<<< HEAD
     private CustomerModel $customerModel;
     private AccountModel $accountModel;
-=======
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
 
     public function __construct() {
         $this->bookingModel = new BookingModel();
         $this->carModel = new CarModel();
-<<<<<<< HEAD
         $this->customerModel = new CustomerModel();
         $this->accountModel = new AccountModel();
     }
@@ -186,64 +177,10 @@ class BookingController extends Controller {
             'title' => 'Đơn thuê của tôi - VietCar',
             'bookings' => $this->bookingModel->getByCustomer($customerId),
             'isLoggedIn' => true
-=======
-    }
-
-    public function store(): void {
-        $user = $this->requireLogin();
-        $this->verifyCsrfToken();
-        $carId = (int)($_POST['car_id'] ?? 0);
-        $car = $this->carModel->findById($carId);
-        if (!$car) {
-            $this->redirect('/');
-        }
-
-        $pickup = $_POST['pickup_date'] ?? date('Y-m-d H:i', strtotime('+1 day'));
-        $return = $_POST['return_date'] ?? date('Y-m-d H:i', strtotime('+3 days'));
-
-        $days = (int)ceil((strtotime($return) - strtotime($pickup)) / 86400);
-        if ($days < 1) $days = 1;
-
-        $baseTotal = $car['price_per_day'] * $days;
-        $insurance = 95000 * $days;
-        $deliveryType = $_POST['delivery_type'] ?? 'pickup';
-        $deliveryFee = ($deliveryType === 'delivery') ? 100000 : 0;
-
-        $promoCode = strtoupper(trim($_POST['promo_code'] ?? ''));
-        $discount = $promoCode ? $this->bookingModel->checkPromo($promoCode, $baseTotal) : 0;
-        $totalAmount = max(0, $baseTotal + $insurance + $deliveryFee - $discount);
-
-        $bookingCode = $this->bookingModel->create([
-            'user_id'         => (int)$user['id'],
-            'car_id'          => $carId,
-            'customer_name'   => trim($_POST['customer_name']),
-            'customer_phone'  => trim($_POST['customer_phone']),
-            'driver_license'  => trim($_POST['driver_license']),
-            'pickup_date'     => $pickup,
-            'return_date'     => $return,
-            'rental_days'     => $days,
-            'delivery_type'   => $deliveryType,
-            'promo_code'      => $promoCode,
-            'discount_amount' => $discount,
-            'total_amount'    => $totalAmount
-        ]);
-
-        $_SESSION['flash_success'] = "Đặt xe thành công! Mã đơn của bạn là #{$bookingCode}.";
-        $this->redirect('/bookings');
-    }
-
-    public function index(): void {
-        $user = $this->requireLogin();
-        $bookings = $this->bookingModel->getForUser((int)$user['id']);
-        $this->view('bookings/index', [
-            'title'    => 'Chuyến đi của tôi - VietCar',
-            'bookings' => $bookings
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
         ]);
     }
 
     public function cancel(): void {
-<<<<<<< HEAD
         if (!verify_csrf($_POST['csrf_token'] ?? null)) {
             flash('error', 'Phiên làm việc hết hạn. Vui lòng thử lại.');
             $this->redirect('/bookings');
@@ -254,21 +191,11 @@ class BookingController extends Controller {
             flash('success', 'Đã hủy yêu cầu thuê xe.');
         } else {
             flash('error', 'Không thể hủy đơn này. Có thể đơn không thuộc tài khoản của bạn hoặc đã được xử lý.');
-=======
-        $user = $this->requireLogin();
-        $this->verifyCsrfToken();
-        $id = (int)($_POST['booking_id'] ?? 0);
-        if ($id > 0) {
-            if ($this->bookingModel->cancel($id, (int)$user['id'])) {
-                $_SESSION['flash_success'] = "Đã hủy đơn đặt xe.";
-            }
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
         }
         $this->redirect('/bookings');
     }
 
     public function inspectionForm(): void {
-<<<<<<< HEAD
         $this->requireAdmin();
         $bookingId = (int)($_GET['booking_id'] ?? 0);
         $booking = $this->bookingModel->findById($bookingId);
@@ -276,11 +203,19 @@ class BookingController extends Controller {
             flash('error', 'Không tìm thấy đơn thuê.');
             $this->redirect('/admin/bookings');
         }
+        $completeAfterSave = ($_GET['complete_after_save'] ?? '') === '1'
+            && in_array($booking['status'], ['confirmed', 'in_rental'], true);
+        $returnTo = trim((string)($_GET['return_to'] ?? ''));
+        if (!str_starts_with($returnTo, '/admin/')) {
+            $returnTo = '/admin/bookings/detail?id=' . $bookingId;
+        }
         $this->useAdminLayout();
         $this->view('bookings/inspection', [
             'title' => 'Biên bản bàn giao xe #' . $booking['booking_code'],
             'booking' => $booking,
-            'inspection' => $this->bookingModel->getInspection($bookingId)
+            'inspection' => $this->bookingModel->getInspection($bookingId),
+            'completeAfterSave' => $completeAfterSave,
+            'returnTo' => $returnTo
         ]);
     }
 
@@ -296,8 +231,43 @@ class BookingController extends Controller {
             flash('error', 'Chỉ có thể lập biên bản cho đơn đã được xác nhận.');
             $this->redirect('/admin/bookings');
         }
-        $ok = $this->bookingModel->saveInspection($bookingId, $_POST);
-        flash($ok ? 'success' : 'error', $ok ? 'Đã lưu biên bản bàn giao.' : 'Không thể lưu biên bản.');
+        $completeAfterSave = ($_POST['complete_after_save'] ?? '') === '1';
+        $returnTo = trim((string)($_POST['return_to'] ?? ''));
+        if (!str_starts_with($returnTo, '/admin/')) {
+            $returnTo = '/admin/bookings/detail?id=' . $bookingId;
+        }
+        if (!$this->bookingModel->saveInspection($bookingId, $_POST)) {
+            flash('error', 'Không thể lưu biên bản bàn giao.');
+            $this->redirect('/admin/bookings/detail?id=' . $bookingId);
+        }
+
+        if ($completeAfterSave) {
+            $updated = true;
+            if ($booking['status'] === 'confirmed') {
+                $updated = $this->bookingModel->updateStatus(
+                    $bookingId,
+                    'in_rental',
+                    'Bắt đầu bàn giao xe trước khi xác nhận trả xe',
+                    'admin'
+                );
+            }
+            if ($updated) {
+                $updated = $this->bookingModel->updateStatus(
+                    $bookingId,
+                    'completed',
+                    'Xác nhận trả xe từ quản lý xe',
+                    'admin'
+                );
+            }
+            if (!$updated) {
+                flash('error', 'Đã lưu biên bản nhưng không thể cập nhật trạng thái trả xe. Vui lòng kiểm tra đơn.');
+                $this->redirect('/admin/bookings/detail?id=' . $bookingId);
+            }
+            flash('success', 'Đã lưu biên bản và xác nhận trả xe.');
+            $this->redirect($returnTo);
+        }
+
+        flash('success', 'Đã lưu biên bản bàn giao.');
         $this->redirect('/admin/bookings/detail?id=' . $bookingId);
     }
 
@@ -349,13 +319,4 @@ class BookingController extends Controller {
         $_SESSION['customer_name'] = $info['full_name'];
         return $customerId;
     }
-=======
-    $bookingId = (int)($_GET['booking_id'] ?? 0);
-    // Truy vấn lấy thông tin đơn hàng tương ứng nếu cần
-    $this->view('bookings/inspection', [
-        'title'   => 'Biên bản bàn giao xe',
-        'booking' => ['id' => $bookingId]
-    ]);
-}
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
 }

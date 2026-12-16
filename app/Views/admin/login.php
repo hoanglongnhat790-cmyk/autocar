@@ -21,7 +21,6 @@
         Đơn thuê & cập nhật trạng thái
       </div>
     </div>
-    <p class="relative text-xs text-slate-500">PHP 8 • MVC • PDO MySQL • Tailwind CSS</p>
   </div>
 
   <!-- Login form -->

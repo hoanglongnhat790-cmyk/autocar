@@ -7,7 +7,6 @@ use PDO;
 class CustomerModel {
     private PDO $db;
 
-<<<<<<< HEAD
     private const FILLABLE = [
         'full_name', 'phone', 'email', 'address', 'birthday', 'gender', 'avatar',
         'identity_number', 'identity_front', 'identity_back',
@@ -38,28 +37,6 @@ class CustomerModel {
         }
 
         $sql .= " ORDER BY cu.id DESC";
-=======
-    public function __construct(?PDO $db = null) {
-        $this->db = $db ?? Database::getConnection();
-    }
-
-    public function getAll(string $keyword = '', string $status = 'all'): array {
-        $sql = "SELECT c.*,
-                       (SELECT COUNT(*) FROM users u WHERE u.customer_id = c.id) AS account_count
-                FROM customers c WHERE 1=1";
-        $params = [];
-
-        if ($keyword !== '') {
-            $sql .= " AND (c.full_name LIKE :keyword OR c.email LIKE :keyword OR c.phone LIKE :keyword)";
-            $params[':keyword'] = '%' . $keyword . '%';
-        }
-        if (in_array($status, ['active', 'inactive'], true)) {
-            $sql .= " AND c.status = :status";
-            $params[':status'] = $status;
-        }
-
-        $sql .= " ORDER BY c.id DESC";
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();
@@ -72,7 +49,6 @@ class CustomerModel {
         return $row ?: null;
     }
 
-<<<<<<< HEAD
     public function documentIsReferencedByAnotherCustomer(int $customerId, string $path): bool {
         $fields = ['identity_front', 'identity_back', 'license_front', 'license_back'];
         $conditions = [];
@@ -97,22 +73,10 @@ class CustomerModel {
     public function findByPhone(string $phone): ?array {
         $stmt = $this->db->prepare("SELECT * FROM customers WHERE phone = :phone LIMIT 1");
         $stmt->execute([':phone' => trim($phone)]);
-=======
-    public function findByEmail(string $email, ?int $excludeId = null): ?array {
-        $sql = "SELECT * FROM customers WHERE email = :email";
-        $params = [':email' => $email];
-        if ($excludeId !== null) {
-            $sql .= " AND id <> :exclude_id";
-            $params[':exclude_id'] = $excludeId;
-        }
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
         $row = $stmt->fetch();
         return $row ?: null;
     }
 
-<<<<<<< HEAD
     public function findDetailed(int $id): ?array {
         $stmt = $this->db->prepare(
             "SELECT cu.*, ac.id AS account_id, ac.username, ac.role AS account_role,
@@ -163,26 +127,10 @@ class CustomerModel {
         }
         $sql = "INSERT INTO customers (" . implode(', ', $columns) . ") VALUES (" . implode(', ', $placeholders) . ")";
         $this->db->prepare($sql)->execute($params);
-=======
-    public function create(array $data): int {
-        $stmt = $this->db->prepare(
-            "INSERT INTO customers (full_name, email, phone, address, identity_number, status)
-             VALUES (:full_name, :email, :phone, :address, :identity_number, :status)"
-        );
-        $stmt->execute([
-            ':full_name'      => trim($data['full_name']),
-            ':email'          => strtolower(trim($data['email'])),
-            ':phone'          => trim($data['phone']),
-            ':address'        => trim($data['address'] ?? ''),
-            ':identity_number'=> trim($data['identity_number'] ?? ''),
-            ':status'         => $data['status'] ?? 'active',
-        ]);
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
         return (int)$this->db->lastInsertId();
     }
 
     public function update(int $id, array $data): bool {
-<<<<<<< HEAD
         $sets = [];
         $params = [':id' => $id];
         foreach (self::FILLABLE as $column) {
@@ -237,35 +185,5 @@ class CustomerModel {
             return 'active';
         }
         return is_null($value) ? '' : trim((string)$value);
-=======
-        $stmt = $this->db->prepare(
-            "UPDATE customers
-             SET full_name = :full_name, email = :email, phone = :phone,
-                 address = :address, identity_number = :identity_number, status = :status
-             WHERE id = :id"
-        );
-        return $stmt->execute([
-            ':full_name'      => trim($data['full_name']),
-            ':email'          => strtolower(trim($data['email'])),
-            ':phone'          => trim($data['phone']),
-            ':address'        => trim($data['address'] ?? ''),
-            ':identity_number'=> trim($data['identity_number'] ?? ''),
-            ':status'         => $data['status'] ?? 'active',
-            ':id'             => $id,
-        ]);
-    }
-
-    public function setStatus(int $id, string $status): bool {
-        if (!in_array($status, ['active', 'inactive'], true)) {
-            return false;
-        }
-        $stmt = $this->db->prepare("UPDATE customers SET status = :status WHERE id = :id");
-        return $stmt->execute([':status' => $status, ':id' => $id]);
-    }
-
-    public function delete(int $id): bool {
-        $stmt = $this->db->prepare("DELETE FROM customers WHERE id = :id");
-        return $stmt->execute([':id' => $id]);
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
     }
 }

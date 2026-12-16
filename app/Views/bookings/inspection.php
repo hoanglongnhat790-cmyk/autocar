@@ -1,5 +1,5 @@
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-  <a href="<?= base_url('/bookings') ?>" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-emerald-600 mb-6">
+  <a href="<?= base_url($returnTo ?? '/admin/bookings/detail?id=' . (int)$booking['id']) ?>" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-emerald-600 mb-6">
     <i class="fa-solid fa-arrow-left"></i> Quay lại chuyến đi
   </a>
 
@@ -9,9 +9,16 @@
       <p class="text-sm text-slate-500 mt-1">Đơn #<?= e($booking['booking_code']) ?> • <?= e($booking['car_name']) ?> • <?= e($booking['customer_name']) ?></p>
     </div>
 
-    <form method="POST" action="<?= base_url('/admin/bookings/inspection/save') ?>" class="p-6 space-y-5 text-sm">
+    <form method="POST" action="<?= base_url('/admin/bookings/inspection/save') ?>" class="p-6 space-y-5 text-sm" <?= !empty($completeAfterSave) ? 'data-confirm="Lưu biên bản và xác nhận khách đã trả xe cho đơn #' . e($booking['booking_code']) . '?"' : '' ?>>
 <?= csrf_field() ?>
       <input type="hidden" name="booking_id" value="<?= (int)$booking['id'] ?>" />
+      <?php if (!empty($completeAfterSave)): ?>
+        <input type="hidden" name="complete_after_save" value="1" />
+        <input type="hidden" name="return_to" value="<?= e($returnTo) ?>" />
+        <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl text-xs font-semibold">
+          Điền biên bản tình trạng xe sau khi nhận lại. Lưu biên bản sẽ đồng thời xác nhận hoàn thành đơn thuê.
+        </div>
+      <?php endif; ?>
 
       <?php if ($inspection): ?>
         <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-xs font-semibold">
@@ -48,7 +55,7 @@
       </div>
 
       <button type="submit" class="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-        <i class="fa-solid fa-floppy-disk mr-2"></i> Lưu biên bản bàn giao
+        <i class="fa-solid fa-floppy-disk mr-2"></i> <?= !empty($completeAfterSave) ? 'Lưu biên bản và xác nhận trả xe' : 'Lưu biên bản bàn giao' ?>
       </button>
     </form>
   </div>

@@ -1,29 +1,72 @@
-<div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-  <div class="mb-6">
-    <h1 class="text-2xl font-extrabold text-slate-900">Hỗ trợ VietCar</h1>
-    <p class="text-sm text-slate-500 mt-1">Trợ lý AI có thể hướng dẫn về thuê xe và quy trình đặt xe. Lịch sử chat được lưu trong tài khoản của bạn.</p>
+<?php
+$hotline = trim((string)env_value('VIETCAR_HOTLINE', '1900 6868'));
+$supportEmail = trim((string)env_value('VIETCAR_SUPPORT_EMAIL', 'support@vietcar.vn'));
+$hotlineTel = preg_replace('/[^0-9+]/', '', $hotline) ?: '';
+$workingHours = trim((string)env_value('VIETCAR_SUPPORT_HOURS', '8:00 - 22:00, tất cả các ngày'));
+?>
+<div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+  <div class="mb-8 text-center">
+    <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+      <i class="fa-solid fa-headset text-xl"></i>
+    </span>
+    <h1 class="mt-4 text-3xl font-extrabold text-slate-900">Hỗ trợ khách hàng</h1>
+    <p class="mt-2 text-sm text-slate-500">VietCar luôn sẵn sàng hỗ trợ bạn trong suốt quá trình thuê và sử dụng xe.</p>
   </div>
-  <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 mb-5" aria-label="Lịch sử hỗ trợ">
-    <?php if (empty($messages)): ?>
-      <p class="text-sm text-slate-500">Xin chào <?= e(current_user()['name']) ?>! Bạn cần VietCar hỗ trợ vấn đề gì?</p>
-    <?php else: ?>
-      <?php foreach ($messages as $message): ?>
-        <div class="<?= $message['role'] === 'user' ? 'text-right' : 'text-left' ?>">
-          <div class="inline-block max-w-[90%] text-left rounded-2xl px-4 py-3 <?= $message['role'] === 'user' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-800' ?>">
-            <p class="text-sm whitespace-pre-wrap break-words"><?= e($message['message']) ?></p>
-            <time class="block text-[10px] opacity-70 mt-2"><?= e($message['created_at']) ?></time>
-          </div>
-        </div>
-      <?php endforeach; ?>
+
+  <section class="grid gap-4 sm:grid-cols-3" aria-label="Kênh hỗ trợ">
+    <?php if ($hotlineTel !== ''): ?>
+      <a href="tel:<?= e($hotlineTel) ?>" class="support-channel group">
+        <span class="support-channel__icon"><i class="fa-solid fa-phone-volume"></i></span>
+        <span>
+          <span class="support-channel__label">Gọi hotline</span>
+          <strong class="support-channel__value"><?= e($hotline) ?></strong>
+        </span>
+      </a>
     <?php endif; ?>
-  </section>
-  <form method="POST" action="<?= base_url('/support/send') ?>" class="bg-white border border-slate-200 rounded-2xl p-4">
-    <?= csrf_field() ?>
-    <label for="support-message" class="block text-sm font-bold mb-2">Tin nhắn của bạn</label>
-    <textarea id="support-message" name="message" rows="3" maxlength="2000" required placeholder="Nhập câu hỏi..." class="w-full p-3 rounded-xl border border-slate-300 text-sm"></textarea>
-    <div class="flex justify-between items-center mt-3">
-      <span class="text-xs text-slate-500">Không gửi mật khẩu hoặc mã OTP.</span>
-      <button class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold">Gửi câu hỏi</button>
+    <a href="mailto:<?= e($supportEmail) ?>" class="support-channel group">
+      <span class="support-channel__icon"><i class="fa-solid fa-envelope"></i></span>
+      <span>
+        <span class="support-channel__label">Gửi email</span>
+        <strong class="support-channel__value"><?= e($supportEmail) ?></strong>
+      </span>
+    </a>
+    <div class="support-channel">
+      <span class="support-channel__icon"><i class="fa-solid fa-clock"></i></span>
+      <span>
+        <span class="support-channel__label">Giờ hỗ trợ</span>
+        <strong class="support-channel__value"><?= e($workingHours) ?></strong>
+      </span>
     </div>
-  </form>
+  </section>
+
+  <section class="mt-8 grid gap-5 lg:grid-cols-[1fr_320px]" aria-label="Thông tin hỗ trợ">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-extrabold text-slate-900">Câu hỏi thường gặp</h2>
+      <div class="mt-4 divide-y divide-slate-100">
+        <details class="py-4" open>
+          <summary class="cursor-pointer font-bold text-slate-800">Làm thế nào để đặt xe trên VietCar?</summary>
+          <p class="mt-2 text-sm leading-6 text-slate-500">Chọn xe trong danh sách, điền thời gian nhận/trả xe và thông tin liên hệ, sau đó gửi yêu cầu đặt xe. VietCar sẽ xác nhận đơn theo quy trình hệ thống.</p>
+        </details>
+        <details class="py-4">
+          <summary class="cursor-pointer font-bold text-slate-800">Tôi cần chuẩn bị giấy tờ gì?</summary>
+          <p class="mt-2 text-sm leading-6 text-slate-500">Bạn cần chuẩn bị giấy tờ tùy thân, giấy phép lái xe hợp lệ và các thông tin được yêu cầu trong hồ sơ thuê xe.</p>
+        </details>
+        <details class="py-4">
+          <summary class="cursor-pointer font-bold text-slate-800">Tôi muốn thay đổi hoặc hủy đơn?</summary>
+          <p class="mt-2 text-sm leading-6 text-slate-500">Hãy truy cập mục Đơn thuê để kiểm tra trạng thái đơn, hoặc liên hệ hotline để nhân viên hỗ trợ xử lý theo chính sách của đơn thuê.</p>
+        </details>
+      </div>
+    </div>
+
+    <aside class="rounded-2xl bg-slate-900 p-6 text-white">
+      <i class="fa-solid fa-shield-halved text-2xl text-emerald-400"></i>
+      <h2 class="mt-4 text-lg font-extrabold">Cần hỗ trợ ngay?</h2>
+      <p class="mt-2 text-sm leading-6 text-slate-300">Hãy chuẩn bị mã đơn thuê (nếu có) để nhân viên VietCar tra cứu và hỗ trợ nhanh hơn.</p>
+      <?php if ($hotlineTel !== ''): ?>
+        <a href="tel:<?= e($hotlineTel) ?>" class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-400">
+          <i class="fa-solid fa-phone"></i> Gọi <?= e($hotline) ?>
+        </a>
+      <?php endif; ?>
+    </aside>
+  </section>
 </div>

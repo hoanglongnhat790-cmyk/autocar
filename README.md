@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # VietCar – Hệ thống quản lý cho thuê xe tự lái (PHP MVC)
 
 ## 1. Công nghệ
@@ -30,6 +30,7 @@ Nếu Apache không bật được rewrite, bật module `mod_rewrite` và cho p
 4. Không chạy `database/admin_update.sql` hoặc `database/upgrade_2026.sql` trên database hiện tại; đây là script cũ, có trạng thái/schema khác và có thể ghi dữ liệu mẫu. Script seed admin không đặt lại mật khẩu đã có.
 5. `migration_customer_favorites.sql` chỉ dùng để bổ sung yêu thích cho database cũ chưa có bảng `customer_favorites`; database mới đã có bảng này trong `vietcar.sql`.
 6. Nếu database cũ chưa có thanh toán, chạy một lần `database/migration_payment_tracking.sql`; sau đó chạy một lần `database/migration_momo_face_review.sql` và `database/migration_booking_payment_choices.sql`. Sao lưu database trước khi chạy.
+7. Chạy một lần `database/migration_booking_archive.sql` để bổ sung lưu trữ an toàn cho lịch sử đơn; thao tác này không xóa thanh toán, biên bản hay nhật ký trạng thái.
 
 ## 3. Tài khoản demo
 | Vai trò | Tên đăng nhập | Mật khẩu |
@@ -161,7 +162,7 @@ Khách có thể đổi ngôn ngữ **VI/EN** ở thanh điều hướng. Khi ch
 Khách có thể bỏ qua xác minh mặt khi đặt xe. Trường hợp này không yêu cầu nhân viên xác minh khuôn mặt; đơn vẫn đi theo quy trình xác nhận và thanh toán thông thường.
 
 Khi đặt xe, khách chọn SePay chuyển khoản cọc 20% hoặc thanh toán đủ; nếu chọn tiền mặt, khoản cọc 20% chuyển qua SePay và phần còn lại thu bằng tiền mặt khi nhận xe. Nhân viên ghi nhận khoản tiền mặt còn lại trong chi tiết đơn.
-=======
+
 # VietCar - Hệ Thống Cho Thuê Xe Tự Lái (PHP 8 + MVC + MySQL)
 
 ## 1. Cấu trúc thư mục chuẩn MVC
@@ -258,4 +259,4 @@ Test dùng CSDL SQLite in-memory, không cần MySQL. Để chạy riêng một 
 ```bash
 vendor/bin/phpunit tests/AccountModelTest.php
 ```
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
+

@@ -306,16 +306,9 @@ $rentalStateLabels = [
                         <i class="fa-solid fa-file-invoice mr-1"></i> Đơn
                       </a>
                       <?php if (in_array($state, ['in_trip', 'overdue'], true)): ?>
-                        <form method="POST" action="<?= base_url('/admin/bookings/status') ?>" data-confirm="Xác nhận khách đã trả xe và hoàn thành đơn #<?= e($b['booking_code']) ?>?">
-                          <?= csrf_field() ?>
-                          <input type="hidden" name="id" value="<?= (int)$b['id'] ?>" />
-                          <input type="hidden" name="status" value="completed" />
-                          <input type="hidden" name="note" value="Xác nhận trả xe từ quản lý xe" />
-                          <input type="hidden" name="redirect_to" value="<?= e($currentRedirect) ?>" />
-                          <button type="submit" title="Hoàn thành chuyến & trả xe" class="px-2.5 h-8 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white inline-flex items-center text-xs font-bold">
-                            <i class="fa-solid fa-check mr-1"></i> Trả xe
-                          </button>
-                        </form>
+                        <a href="<?= base_url('/admin/bookings/inspection?booking_id=' . (int)$b['id'] . '&complete_after_save=1&return_to=' . urlencode($currentRedirect)) ?>" title="Lập biên bản và xác nhận trả xe" class="px-2.5 h-8 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white inline-flex items-center text-xs font-bold">
+                          <i class="fa-solid fa-check mr-1"></i> Trả xe
+                        </a>
                       <?php endif; ?>
                     <?php else: ?>
                       <form method="POST" action="<?= base_url('/admin/cars/status') ?>" data-confirm="Chuyển xe &quot;<?= e($car['name']) ?>&quot; về trạng thái Sẵn sàng?">

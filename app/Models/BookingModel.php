@@ -5,22 +5,30 @@ use App\Config\Database;
 use PDO;
 
 class BookingModel {
-<<<<<<< HEAD
     private const STATUSES = ['pending', 'confirmed', 'in_rental', 'completed', 'cancelled', 'rejected'];
+    private const STATUS_TRANSITIONS = [
+        'pending' => ['confirmed', 'cancelled', 'rejected'],
+        'confirmed' => ['in_rental', 'cancelled', 'rejected'],
+        'in_rental' => ['completed'],
+        'completed' => [],
+        'cancelled' => [],
+        'rejected' => []
+    ];
 
-=======
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
     private PDO $db;
 
     public function __construct() {
         $this->db = Database::getConnection();
     }
 
+    public static function statusTransitions(): array {
+        return self::STATUS_TRANSITIONS;
+    }
+
     public function checkPromo(string $code, int $baseTotal): int {
         $stmt = $this->db->prepare("SELECT * FROM promotions WHERE code = :code AND is_active = 1");
         $stmt->execute([':code' => strtoupper(trim($code))]);
         $promo = $stmt->fetch();
-<<<<<<< HEAD
         if (!$promo) {
             return 0;
         }
@@ -133,51 +141,10 @@ class BookingModel {
     public function getAll(): array {
         $sql = "SELECT b.*, c.name AS car_name, c.image AS car_image, c.district AS car_district
                 FROM bookings b JOIN cars c ON b.car_id = c.id
-=======
-        if (!$promo) return 0;
-
-        if ($promo['discount_type'] === 'fixed') {
-            return (int)$promo['discount_value'];
-        }
-        return (int)round($baseTotal * ($promo['discount_value'] / 100));
-    }
-
-    public function create(array $data): string {
-        $code = 'VC' . rand(100000, 999999);
-        $sql = "INSERT INTO bookings (user_id, booking_code, car_id, customer_name, customer_phone, driver_license, pickup_date, return_date, rental_days, delivery_type, promo_code, discount_amount, total_amount)
-                VALUES (:user_id, :booking_code, :car_id, :customer_name, :customer_phone, :driver_license, :pickup_date, :return_date, :rental_days, :delivery_type, :promo_code, :discount_amount, :total_amount)";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([
-            ':user_id'         => $data['user_id'],
-            ':booking_code'    => $code,
-            ':car_id'          => $data['car_id'],
-            ':customer_name'   => $data['customer_name'],
-            ':customer_phone'  => $data['customer_phone'],
-            ':driver_license'  => $data['driver_license'],
-            ':pickup_date'     => $data['pickup_date'],
-            ':return_date'     => $data['return_date'],
-            ':rental_days'     => $data['rental_days'],
-            ':delivery_type'   => $data['delivery_type'],
-            ':promo_code'      => $data['promo_code'],
-            ':discount_amount' => $data['discount_amount'],
-            ':total_amount'    => $data['total_amount'],
-        ]);
-
-        // Tăng số chuyến của xe
-        $this->db->prepare("UPDATE cars SET trips = trips + 1 WHERE id = :id")->execute([':id' => $data['car_id']]);
-        return $code;
-    }
-
-    public function getAll(): array {
-        $sql = "SELECT b.*, c.name AS car_name, c.image AS car_image, c.district AS car_district
-                FROM bookings b
-                JOIN cars c ON b.car_id = c.id
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
                 ORDER BY b.id DESC";
         return $this->db->query($sql)->fetchAll();
     }
 
-<<<<<<< HEAD
     /** Danh sách đơn thuê của khách hàng đang đăng nhập. */
     public function getByCustomer(int $customerId, string $phone = ''): array {
         $sql = "SELECT b.*, c.name AS car_name, c.image AS car_image, c.district AS car_district
@@ -205,6 +172,11 @@ class BookingModel {
                 WHERE 1=1";
         $params = [];
 
+        if (($filters['archive'] ?? 'active') === 'archived') {
+            $sql .= " AND b.archived_at IS NOT NULL";
+        } else {
+            $sql .= " AND b.archived_at IS NULL";
+        }
         if (!empty($filters['q'])) {
             $sql .= " AND (b.booking_code LIKE :q1 OR b.customer_name LIKE :q2 OR b.customer_phone LIKE :q3
                            OR c.name LIKE :q4 OR c.plate_number LIKE :q5 OR b.variant_plate_number LIKE :q6)";
@@ -228,6 +200,24 @@ class BookingModel {
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll();
+    }
+
+    public function archive(int $id): bool {
+        $stmt = $this->db->prepare(
+            "UPDATE bookings SET archived_at = NOW()
+             WHERE id = :id AND archived_at IS NULL AND status IN ('completed', 'cancelled', 'rejected')"
+        );
+        $stmt->execute([':id' => $id]);
+        return $stmt->rowCount() === 1;
+    }
+
+    public function restoreArchived(int $id): bool {
+        $stmt = $this->db->prepare(
+            "UPDATE bookings SET archived_at = NULL
+             WHERE id = :id AND archived_at IS NOT NULL"
+        );
+        $stmt->execute([':id' => $id]);
+        return $stmt->rowCount() === 1;
     }
 
     public function findById(int $id): ?array {
@@ -302,15 +292,7 @@ class BookingModel {
                     return false;
                 }
             }
-            $transitions = [
-                'pending' => ['confirmed', 'cancelled', 'rejected'],
-                'confirmed' => ['in_rental', 'cancelled', 'rejected'],
-                'in_rental' => ['completed'],
-                'completed' => [],
-                'cancelled' => [],
-                'rejected' => []
-            ];
-            if ($oldStatus !== $status && !in_array($status, $transitions[$oldStatus] ?? [], true)) {
+            if ($oldStatus !== $status && !in_array($status, self::STATUS_TRANSITIONS[$oldStatus] ?? [], true)) {
                 $this->db->rollBack();
                 return false;
             }
@@ -325,7 +307,10 @@ class BookingModel {
             $this->db->commit();
             return true;
         } catch (\Throwable $e) {
-            $this->db->rollBack();
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            error_log('[VietCar booking status update] ' . $e->getMessage());
             return false;
         }
     }
@@ -354,10 +339,30 @@ class BookingModel {
         return $result;
     }
 
+    public function getPendingBookingNotifications(int $limit = 5): array {
+        $count = (int)$this->db->query(
+            "SELECT COUNT(*) FROM bookings WHERE status = 'pending' AND archived_at IS NULL"
+        )->fetchColumn();
+
+        $stmt = $this->db->prepare(
+            "SELECT b.id, b.booking_code, b.customer_name, b.created_at, c.name AS car_name
+             FROM bookings b
+             JOIN cars c ON b.car_id = c.id
+             WHERE b.status = 'pending' AND b.archived_at IS NULL
+             ORDER BY b.created_at DESC, b.id DESC
+             LIMIT :limit"
+        );
+        $stmt->bindValue(':limit', max(1, min(10, $limit)), PDO::PARAM_INT);
+        $stmt->execute();
+
+        return ['count' => $count, 'items' => $stmt->fetchAll()];
+    }
+
     public function getRecent(int $limit = 5): array {
         $stmt = $this->db->prepare(
             "SELECT b.*, c.name AS car_name, c.image AS car_image
              FROM bookings b JOIN cars c ON b.car_id = c.id
+             WHERE b.archived_at IS NULL
              ORDER BY b.id DESC LIMIT :limit"
         );
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
@@ -431,24 +436,5 @@ class BookingModel {
             ':note'        => trim($note),
             ':changed_by'  => $changedBy
         ]);
-=======
-    public function getForUser(int $userId): array {
-        $stmt = $this->db->prepare(
-            "SELECT b.*, c.name AS car_name, c.image AS car_image, c.district AS car_district
-             FROM bookings b
-             JOIN cars c ON b.car_id = c.id
-             WHERE b.user_id = :user_id
-             ORDER BY b.id DESC"
-        );
-        $stmt->execute([':user_id' => $userId]);
-        return $stmt->fetchAll();
-    }
-
-    public function cancel(int $id, int $userId): bool {
-        $stmt = $this->db->prepare(
-            "UPDATE bookings SET status = 'cancelled' WHERE id = :id AND user_id = :user_id"
-        );
-        return $stmt->execute([':id' => $id, ':user_id' => $userId]);
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
     }
 }

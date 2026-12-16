@@ -1,6 +1,6 @@
-<<<<<<< HEAD
 -- ============================================================
 -- VietCar - CSDL cho hệ thống cho thuê xe + Admin Dashboard
+-- Đã gộp toàn bộ schema & migration mới nhất vào một file duy nhất.
 -- Chạy trực tiếp bằng phpMyAdmin (Import) hoặc:
 --   mysql -uroot < database/vietcar.sql
 -- Tạo thêm xe mẫu mà không xóa dữ liệu: php database/seed_fleet.php
@@ -8,10 +8,14 @@
 CREATE DATABASE IF NOT EXISTS vietcar_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE vietcar_db;
 
+SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+-- Xóa bảng con trước, bảng cha sau để tránh lỗi khóa ngoại (#3730) khi import lại
 DROP TABLE IF EXISTS booking_inspections;
 DROP TABLE IF EXISTS booking_status_logs;
+DROP TABLE IF EXISTS momo_payment_orders;
+DROP TABLE IF EXISTS booking_payments;
 DROP TABLE IF EXISTS bookings;
 DROP TABLE IF EXISTS customer_favorites;
 DROP TABLE IF EXISTS car_variants;
@@ -27,12 +31,6 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 1. Xe + thông tin giấy tờ xe
 -- ------------------------------------------------------------
 CREATE TABLE cars (
-=======
-CREATE DATABASE IF NOT EXISTS vietcar_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE vietcar_db;
-
-CREATE TABLE IF NOT EXISTS cars (
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     brand VARCHAR(50) NOT NULL,
@@ -50,7 +48,6 @@ CREATE TABLE IF NOT EXISTS cars (
     features VARCHAR(255) DEFAULT '',
     host_name VARCHAR(100) DEFAULT 'VietCar Partner',
     description TEXT,
-<<<<<<< HEAD
 
     -- Giấy tờ & thông tin đăng ký xe
     plate_number VARCHAR(20) DEFAULT '',
@@ -76,10 +73,10 @@ CREATE TABLE IF NOT EXISTS cars (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_cars_status (status),
     INDEX idx_cars_plate (plate_number)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 1b. Danh mục màu xe (quản lý trên admin)
+-- 1b. Danh mục màu xe & phiên bản xe (quản lý trên admin)
 -- ------------------------------------------------------------
 CREATE TABLE car_colors (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -87,7 +84,7 @@ CREATE TABLE car_colors (
     hex_code VARCHAR(20) NOT NULL DEFAULT '#ffffff',
     status ENUM('active', 'inactive') DEFAULT 'active',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE car_variants (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -134,10 +131,10 @@ CREATE TABLE customers (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_customers_phone (phone),
     INDEX idx_customers_identity (identity_number)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 3. Tài khoản đăng nhập
+-- 3. Tài khoản đăng nhập & Xe yêu thích
 -- ------------------------------------------------------------
 CREATE TABLE accounts (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -152,7 +149,7 @@ CREATE TABLE accounts (
     UNIQUE KEY uq_accounts_username (username),
     KEY fk_accounts_customer (customer_id),
     CONSTRAINT fk_accounts_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE customer_favorites (
     customer_id INT NOT NULL,
@@ -167,7 +164,7 @@ CREATE TABLE customer_favorites (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- 4. Đơn thuê xe
+-- 4. Đơn thuê xe, thanh toán, lịch sử trạng thái & biên bản giao xe
 -- ------------------------------------------------------------
 CREATE TABLE bookings (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -177,16 +174,6 @@ CREATE TABLE bookings (
     variant_color VARCHAR(50) DEFAULT NULL,
     variant_plate_number VARCHAR(20) DEFAULT NULL,
     customer_id INT DEFAULT NULL,
-=======
-    status ENUM('available', 'rented', 'maintenance') DEFAULT 'available',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS bookings (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    booking_code VARCHAR(20) NOT NULL UNIQUE,
-    car_id INT NOT NULL,
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
     customer_name VARCHAR(100) NOT NULL,
     customer_phone VARCHAR(20) NOT NULL,
     driver_license VARCHAR(50) NOT NULL,
@@ -197,9 +184,9 @@ CREATE TABLE IF NOT EXISTS bookings (
     promo_code VARCHAR(30) DEFAULT '',
     discount_amount INT DEFAULT 0,
     total_amount INT NOT NULL,
-<<<<<<< HEAD
     notes TEXT,
-    status ENUM('pending', 'confirmed', 'in_rental', 'completed', 'cancelled', 'rejected') DEFAULT 'pending',
+    status ENUM('pending', 'confirmed', 'in_rental', 'completed', 'cancelled', 'rejected') NOT NULL DEFAULT 'pending',
+    archived_at DATETIME DEFAULT NULL,
     face_verification_status ENUM('pending', 'skipped', 'reviewed') NOT NULL DEFAULT 'pending',
     payment_method ENUM('momo', 'sepay', 'cash') NOT NULL DEFAULT 'sepay',
     payment_plan ENUM('deposit', 'full') NOT NULL DEFAULT 'full',
@@ -212,10 +199,11 @@ CREATE TABLE IF NOT EXISTS bookings (
     KEY fk_bookings_customer (customer_id),
     KEY idx_bookings_car_period (car_id, status, pickup_date, return_date),
     KEY idx_bookings_variant_period (variant_id, status, pickup_date, return_date),
+    KEY idx_bookings_archive_status (archived_at, status, created_at),
     CONSTRAINT fk_bookings_car FOREIGN KEY (car_id) REFERENCES cars(id) ON DELETE CASCADE,
     CONSTRAINT fk_bookings_variant FOREIGN KEY (variant_id) REFERENCES car_variants(id) ON DELETE RESTRICT,
     CONSTRAINT fk_bookings_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE booking_payments (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -232,7 +220,7 @@ CREATE TABLE booking_payments (
     UNIQUE KEY uq_booking_payments_gateway_tx (gateway_transaction_id),
     KEY idx_booking_payments_booking (booking_id),
     CONSTRAINT fk_booking_payments_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE momo_payment_orders (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -247,7 +235,7 @@ CREATE TABLE momo_payment_orders (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     KEY idx_momo_payment_orders_booking (booking_id, status, created_at),
     CONSTRAINT fk_momo_payment_orders_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE booking_status_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -259,7 +247,7 @@ CREATE TABLE booking_status_logs (
     changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     KEY fk_logs_booking (booking_id),
     CONSTRAINT fk_logs_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE booking_inspections (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -272,36 +260,27 @@ CREATE TABLE booking_inspections (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     KEY fk_inspection_booking (booking_id),
     CONSTRAINT fk_inspection_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ------------------------------------------------------------
+-- 5. Mã khuyến mãi
+-- ------------------------------------------------------------
 CREATE TABLE promotions (
-=======
-    status ENUM('confirmed', 'completed', 'cancelled') DEFAULT 'confirmed',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (car_id) REFERENCES cars(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS promotions (
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
     id INT AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(30) NOT NULL UNIQUE,
     discount_type ENUM('fixed', 'percent') NOT NULL,
     discount_value INT NOT NULL,
     is_active TINYINT(1) DEFAULT 1
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-<<<<<<< HEAD
 -- ------------------------------------------------------------
 -- Dữ liệu mẫu
 -- Mật khẩu demo: admin@gmail.com / 123456  •  staff / 123456  •  minh.nguyen / 123456
 -- ------------------------------------------------------------
-=======
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
 INSERT INTO promotions (code, discount_type, discount_value, is_active) VALUES
 ('CHAO2026', 'fixed', 150000, 1),
 ('GIAM10', 'percent', 10, 1);
 
-<<<<<<< HEAD
 INSERT INTO car_colors (name, hex_code, status) VALUES
 ('Trắng', '#ffffff', 'active'),
 ('Đen', '#0f172a', 'active'),
@@ -355,12 +334,3 @@ INSERT INTO booking_status_logs (booking_id, from_status, to_status, note, chang
 (3, NULL, 'pending', 'Chờ thanh toán / xác nhận', 'system', '2026-11-24 08:45:00'),
 (4, NULL, 'confirmed', 'Đơn mới được tạo', 'system', '2026-09-28 11:20:00'),
 (4, 'confirmed', 'cancelled', 'Khách hủy chuyến', 'staff', '2026-10-01 09:00:00');
-=======
-INSERT INTO cars (name, brand, category, seats, transmission, fuel, consumption, price_per_day, city, district, rating, trips, image, features, host_name, description) VALUES
-('VinFast VF 8 Plus 2025', 'VinFast', 'Xe điện', 5, 'Số tự động', 'Điện', '420 km/lần sạc', 1150000, 'Hà Nội', 'Cầu Giấy, Hà Nội', 4.9, 68, 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Minh Tuấn Auto', 'SUV điện thông minh trang bị trợ lý ảo tiếng Việt, miễn phí sạc tại trạm V-Green.'),
-('Mazda 3 Luxury 2024', 'Mazda', '4 chỗ', 4, 'Số tự động', 'Xăng', '6.2L/100km', 750000, 'Hà Nội', 'Thanh Xuân, Hà Nội', 4.8, 112, 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80', 'Cảm biến lùi,Bản đồ GPS,Cửa sổ trời', 'Hoàng Nam Car', 'Thiết kế KODO sang trọng, vận hành êm ái, tiết kiệm nhiên liệu.'),
-('Hyundai SantaFe Calligraphy 2025', 'Hyundai', '7 chỗ', 7, 'Số tự động', 'Dầu', '6.8L/100km', 1350000, 'TP.HCM', 'Quận 7, TP.HCM', 5.0, 54, 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Saigon Premium Fleet', 'SUV 7 chỗ thế hệ mới rộng rãi cho gia đình du lịch dài ngày.'),
-('Toyota Corolla Cross 1.8V 2024', 'Toyota', '5 chỗ', 5, 'Số tự động', 'Xăng', '6.5L/100km', 890000, 'Đà Nẵng', 'Hải Châu, Đà Nẵng', 4.9, 95, 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cảm biến lùi,Bản đồ GPS', 'Đà Nẵng Travel Car', 'Gầm cao linh hoạt, giao xe miễn phí tại sân bay Quốc tế Đà Nẵng.'),
-('Ford Ranger Wildtrak 2024', 'Ford', 'Bán tải', 5, 'Số tự động', 'Dầu', '7.5L/100km', 1100000, 'Phú Quốc', 'Dương Đông, Phú Quốc', 4.8, 41, 'https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cảm biến lùi,Bản đồ GPS', 'Đảo Ngọc Auto', 'Bán tải mạnh mẽ chinh phục mọi cung đường đảo ngọc.'),
-('Kia Carnival Signature 2024', 'Kia', '7 chỗ', 7, 'Số tự động', 'Dầu', '7.0L/100km', 1650000, 'Hà Nội', 'Long Biên, Hà Nội', 4.9, 73, 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'VIP Limousine Hà Nội', 'MPV 7 ghế thương gia chỉnh điện, cửa lùa tự động.');
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34

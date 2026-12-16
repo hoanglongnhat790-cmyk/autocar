@@ -1,12 +1,10 @@
-<<<<<<< HEAD
-
 /* VietCar visual refresh — restrained editorial rental interface */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 :root{--ink:#17211f;--muted:#697572;--line:#e5eae7;--paper:#f7f8f6;--white:#fff;--green:#176b50;--green-dark:#10543e;--green-soft:#eaf3ee;--amber:#c18a3b;--radius:12px;--shadow:0 8px 28px rgba(20,40,31,.055)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:'DM Sans',sans-serif!important;color:var(--ink)!important;background:var(--paper)!important;letter-spacing:-.012em}
-h1,h2,h3,h4,.font-extrabold,.font-bold{font-family:'Manrope','DM Sans',sans-serif}
+body{font-family:'Plus Jakarta Sans',sans-serif!important;color:var(--ink)!important;background:var(--paper)!important;letter-spacing:-.012em}
+h1,h2,h3,h4,.font-extrabold,.font-bold{font-family:'Plus Jakarta Sans','DM Sans',sans-serif}
 h1{letter-spacing:-.045em!important;line-height:1.12!important}
 a{transition:color .18s ease,background .18s ease,border-color .18s ease}
 button,input,select,textarea{font:inherit}
@@ -52,6 +50,31 @@ footer .max-w-7xl{max-width:1180px!important}
 footer .font-bold{letter-spacing:-.02em}
 img{max-width:100%}
 table{border-collapse:collapse}
+
+.support-float{
+  position:fixed;right:20px;bottom:20px;z-index:45;
+  display:inline-flex;align-items:center;gap:9px;
+  height:48px;padding:0 16px;border-radius:24px;
+  background:var(--green);color:#fff!important;
+  font-size:13px;font-weight:800;
+  box-shadow:0 10px 28px rgba(23,107,80,.28);
+}
+.support-float:hover{background:var(--green-dark);transform:translateY(-2px)}
+.support-channel{
+  display:flex;align-items:center;gap:13px;
+  min-height:100px;padding:18px;border-radius:12px;
+  border:1px solid var(--line);background:#fff;color:var(--ink)!important;
+  box-shadow:0 4px 18px rgba(20,40,31,.035)
+}
+.support-channel:hover{border-color:#bdd5c7}
+.support-channel__icon{
+  width:42px;height:42px;flex:0 0 42px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--green-soft);color:var(--green)
+}
+.support-channel__label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.support-channel__value{display:block;font-size:14px;line-height:1.35}
+summary::-webkit-details-marker{display:none}
 @media(max-width:760px){
  header .h-16{height:auto!important;min-height:66px!important}
  header nav{gap:9px!important;flex-wrap:wrap;justify-content:flex-end}
@@ -427,13 +450,65 @@ html[data-theme="dark"] .home-benefit__icon{background:#12352b;color:#86efac}
   .home-benefit h3{margin:0 0 3px}
   .home-benefit p{font-size:12px}
   .home-benefits__link{margin:16px 0 0}
-=======
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-body {
-  font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
->>>>>>> 5418f2bfe33025b3c4214ab5a5ed2a5ee79a8e34
+/* Car listing cards */
+#filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card{
+  min-width:0;border:1px solid #e5ebe7!important;border-radius:16px!important;
+  background:#fff;box-shadow:0 4px 16px rgba(20,40,31,.055)!important;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important
 }
+#filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card:hover{
+  transform:translateY(-4px);border-color:#cfe1d5!important;
+  box-shadow:0 16px 34px rgba(20,40,31,.12)!important
+}
+#filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card .car-card__image{
+  height:190px!important;isolation:isolate
+}
+#filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card .car-card__image:after{
+  position:absolute;inset:45% 0 0;z-index:0;content:"";
+  background:linear-gradient(180deg,transparent,rgba(8,20,16,.22));pointer-events:none
+}
+#filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card .car-card__image img{transition:transform .45s ease}
+#filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card .car-card__body{
+  min-height:204px;padding:17px!important;gap:12px
+}
+#filter-form>div.flex-1 .car-card__meta{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:6px 8px;margin-bottom:8px!important;font-size:11px!important;line-height:1.4
+}
+#filter-form>div.flex-1 .car-card__location{
+  min-width:0;flex:1 1 105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+#filter-form>div.flex-1 .car-card__rating{
+  flex:0 0 auto;padding:4px 7px;border-radius:999px;
+  background:#fff7e8;color:#ad721e!important;font-size:10px;white-space:nowrap
+}
+#filter-form>div.flex-1 .car-card__title{
+  min-height:42px;margin:0 0 11px!important;font-size:15px!important;line-height:1.45!important;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+#filter-form>div.flex-1 .car-card__features{gap:6px!important;margin-bottom:0!important}
+#filter-form>div.flex-1 .car-card__features>span{
+  min-height:24px;padding:4px 8px!important;border-radius:6px!important;
+  font-size:10px!important;line-height:1.35!important;white-space:nowrap
+}
+#filter-form>div.flex-1 .car-card__footer{
+  min-height:52px;margin-top:auto;padding-top:12px!important;gap:8px
+}
+#filter-form>div.flex-1 .car-card__price{min-width:0;line-height:1.25}
+#filter-form>div.flex-1 .car-card__price-value{font-size:16px!important;white-space:nowrap}
+#filter-form>div.flex-1 .car-card__action{
+  flex:0 0 auto;padding:9px 11px!important;border-radius:8px!important;
+  font-size:10px!important;white-space:nowrap
+}
+html[data-theme="dark"] #filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card{
+  background:#111827;border-color:#263447!important;box-shadow:0 5px 18px rgba(0,0,0,.2)!important
+}
+html[data-theme="dark"] #filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card:hover{
+  border-color:#35614d!important;box-shadow:0 16px 34px rgba(0,0,0,.32)!important
+}
+html[data-theme="dark"] #filter-form>div.flex-1 .car-card__rating{background:#382b13;color:#fcd34d!important}
+@media(max-width:760px){
+  #filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card .car-card__image{height:210px!important}
+  #filter-form>div.flex-1 .grid.car-grid.grid-cols-1>.car-card .car-card__body{min-height:0;padding:16px!important}

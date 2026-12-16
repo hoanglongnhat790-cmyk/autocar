@@ -28,7 +28,7 @@
 
 <!-- Bộ lọc -->
 <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-sm">
-  <form method="GET" action="<?= base_url('/admin/bookings') ?>" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+  <form method="GET" action="<?= base_url('/admin/bookings') ?>" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
     <div class="lg:col-span-2">
       <label class="block text-[11px] font-bold text-slate-500 mb-1">Tìm kiếm</label>
       <input type="text" name="q" value="<?= e($filters['q']) ?>" placeholder="Mã đơn, tên khách, SĐT, xe, biển số..." class="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm" />
@@ -46,6 +46,13 @@
       </select>
     </div>
     <div>
+      <label class="block text-[11px] font-bold text-slate-500 mb-1">Lịch sử</label>
+      <select name="archive" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm">
+        <option value="active" <?= $filters['archive'] === 'active' ? 'selected' : '' ?>>Đơn hiện tại</option>
+        <option value="archived" <?= $filters['archive'] === 'archived' ? 'selected' : '' ?>>Đã lưu trữ</option>
+      </select>
+    </div>
+    <div>
       <label class="block text-[11px] font-bold text-slate-500 mb-1">Nhận xe từ</label>
       <input type="date" name="from" value="<?= e($filters['from']) ?>" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm" />
     </div>
@@ -53,7 +60,7 @@
       <label class="block text-[11px] font-bold text-slate-500 mb-1">Trả xe đến</label>
       <input type="date" name="to" value="<?= e($filters['to']) ?>" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm" />
     </div>
-    <div class="lg:col-span-5 flex gap-2 justify-end">
+    <div class="lg:col-span-6 flex gap-2 justify-end">
       <a href="<?= base_url('/admin/bookings') ?>" class="inline-flex items-center justify-center px-4 h-10 rounded-xl border border-slate-200 text-slate-600 text-sm font-bold hover:bg-slate-50">Đặt lại</a>
       <button type="submit" class="px-5 h-10 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-emerald-600"><i class="fa-solid fa-filter mr-1"></i> Lọc đơn</button>
     </div>
@@ -109,20 +116,55 @@
                 <form method="POST" action="<?= base_url('/admin/bookings/status') ?>" class="flex items-center gap-2">
                   <?= csrf_field() ?>
                   <input type="hidden" name="id" value="<?= (int)$booking['id'] ?>" />
+                  <input type="hidden" name="redirect_to" value="/admin/bookings" />
                   <select name="status" data-auto-submit class="h-8 px-2 rounded-lg border border-slate-200 text-[11px] font-bold bg-white">
-                    <option value="pending" <?= $booking['status'] === 'pending' ? 'selected' : '' ?>>Chờ xác nhận</option>
-                    <option value="confirmed" <?= $booking['status'] === 'confirmed' ? 'selected' : '' ?>>Đã xác nhận</option>
-                    <option value="in_rental" <?= $booking['status'] === 'in_rental' ? 'selected' : '' ?>>Đang thuê</option>
-                    <option value="completed" <?= $booking['status'] === 'completed' ? 'selected' : '' ?>>Hoàn thành</option>
-                    <option value="cancelled" <?= $booking['status'] === 'cancelled' ? 'selected' : '' ?>>Đã hủy</option>
-                    <option value="rejected" <?= $booking['status'] === 'rejected' ? 'selected' : '' ?>>Từ chối</option>
+                    <?php
+                      $statusLabels = [
+                          'pending' => 'Chờ xác nhận',
+                          'confirmed' => 'Đã xác nhận',
+                          'in_rental' => 'Đang thuê',
+                          'completed' => 'Hoàn thành',
+                          'cancelled' => 'Đã hủy',
+                          'rejected' => 'Từ chối'
+                      ];
+                      $availableStatuses = array_merge(
+                          [$booking['status']],
+                          $statusTransitions[$booking['status']] ?? []
+                      );
+                    ?>
+                    <?php foreach (array_unique($availableStatuses) as $availableStatus): ?>
+                      <option value="<?= e($availableStatus) ?>" <?= $booking['status'] === $availableStatus ? 'selected' : '' ?>>
+                        <?= e($statusLabels[$availableStatus] ?? $availableStatus) ?>
+                      </option>
+                    <?php endforeach; ?>
                   </select>
                 </form>
               </td>
               <td class="px-6 py-3 text-right">
-                <a href="<?= base_url('/admin/bookings/detail?id=' . (int)$booking['id']) ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-900 hover:text-white text-xs font-bold transition">
-                  <i class="fa-solid fa-eye"></i> Xem
-                </a>
+                <div class="inline-flex items-center justify-end gap-2">
+                  <a href="<?= base_url('/admin/bookings/detail?id=' . (int)$booking['id']) ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-900 hover:text-white text-xs font-bold transition">
+                    <i class="fa-solid fa-eye"></i> Xem
+                  </a>
+                  <?php if ($filters['archive'] === 'archived'): ?>
+                    <form method="POST" action="<?= base_url('/admin/bookings/restore') ?>" data-confirm="Khôi phục đơn #<?= e($booking['booking_code']) ?> khỏi kho lưu trữ?">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="booking_id" value="<?= (int)$booking['id'] ?>" />
+                      <input type="hidden" name="return_to" value="<?= e($returnTo) ?>" />
+                      <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold">
+                        <i class="fa-solid fa-rotate-left"></i> Khôi phục
+                      </button>
+                    </form>
+                  <?php elseif (in_array($booking['status'], ['completed', 'cancelled', 'rejected'], true)): ?>
+                    <form method="POST" action="<?= base_url('/admin/bookings/archive') ?>" data-confirm="Lưu trữ đơn #<?= e($booking['booking_code']) ?>? Dữ liệu thanh toán, biên bản và nhật ký vẫn được giữ lại.">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="booking_id" value="<?= (int)$booking['id'] ?>" />
+                      <input type="hidden" name="return_to" value="<?= e($returnTo) ?>" />
+                      <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold">
+                        <i class="fa-solid fa-box-archive"></i> Lưu trữ
+                      </button>
+                    </form>
+                  <?php endif; ?>
+                </div>
               </td>
             </tr>
           <?php endforeach; ?>

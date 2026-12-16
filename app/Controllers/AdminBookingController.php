@@ -17,15 +17,33 @@ class AdminBookingController extends AdminBaseController {
             'q'      => is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '',
             'status' => is_string($_GET['status'] ?? null) ? $_GET['status'] : 'all',
             'from'   => is_string($_GET['from'] ?? null) ? trim($_GET['from']) : '',
-            'to'     => is_string($_GET['to'] ?? null) ? trim($_GET['to']) : ''
+            'to'     => is_string($_GET['to'] ?? null) ? trim($_GET['to']) : '',
+            'archive'=> ($_GET['archive'] ?? '') === 'archived' ? 'archived' : 'active'
         ];
+        $returnTo = '/admin/bookings';
+        $queryString = http_build_query($_GET);
+        if ($queryString !== '') {
+            $returnTo .= '?' . $queryString;
+        }
 
         $this->view('admin/bookings/index', [
             'title'   => 'Quản lý đơn thuê - VietCar Admin',
             'bookings'=> $this->bookingModel->getAdminList($filters),
             'stats'   => $this->bookingModel->getStats(),
-            'filters' => $filters
+            'filters' => $filters,
+            'statusTransitions' => BookingModel::statusTransitions(),
+            'returnTo' => $returnTo
         ]);
+    }
+
+    public function notifications(): void {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        echo json_encode(
+            $this->bookingModel->getPendingBookingNotifications(),
+            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+        );
+        exit;
     }
 
     public function show(): void {
@@ -54,6 +72,31 @@ class AdminBookingController extends AdminBaseController {
             $this->redirect('/admin/bookings');
         }
 
+        $booking = $this->bookingModel->findById($id);
+        if (!$booking) {
+            flash('error', 'Không tìm thấy đơn thuê để cập nhật.');
+            $this->redirect('/admin/bookings');
+        }
+
+        $redirectTo = trim((string)($_POST['redirect_to'] ?? ''));
+        if ($redirectTo === '' || !str_starts_with($redirectTo, '/admin/')) {
+            $redirectTo = !empty($_POST['from_detail'])
+                ? '/admin/bookings/detail?id=' . $id
+                : '/admin/bookings';
+        }
+
+        if ($status === 'completed' && in_array($booking['status'], ['confirmed', 'in_rental'], true)) {
+            $inspectionUrl = '/admin/bookings/inspection?booking_id=' . $id
+                . '&complete_after_save=1&return_to=' . urlencode($redirectTo);
+            $this->redirect($inspectionUrl);
+        }
+
+        if ($booking['status'] !== $status
+            && !in_array($status, BookingModel::statusTransitions()[$booking['status']] ?? [], true)) {
+            flash('error', 'Không thể chuyển đơn từ trạng thái hiện tại sang trạng thái đã chọn.');
+            $this->redirect($redirectTo);
+        }
+
         $ok = $this->bookingModel->updateStatus(
             $id,
             $status,
@@ -62,11 +105,7 @@ class AdminBookingController extends AdminBaseController {
         );
 
         flash($ok ? 'success' : 'error', $ok ? 'Đã cập nhật trạng thái đơn thuê.' : 'Không thể cập nhật trạng thái.');
-        $redirectTo = trim((string)($_POST['redirect_to'] ?? ''));
-        if ($redirectTo !== '' && str_starts_with($redirectTo, '/admin/')) {
-            $this->redirect($redirectTo);
-        }
-        $this->redirect(!empty($_POST['from_detail']) ? '/admin/bookings/detail?id=' . $id : '/admin/bookings');
+        $this->redirect(!empty($_POST['from_detail']) ? '/admin/bookings/detail?id=' . $id : $redirectTo);
     }
 
     public function recordCashBalance(): void {
@@ -79,5 +118,37 @@ class AdminBookingController extends AdminBaseController {
         $ok = (new PaymentModel())->recordCashBalance($id, $this->actor());
         flash($ok ? 'success' : 'error', $ok ? 'Đã ghi nhận phần tiền mặt còn lại.' : 'Không thể ghi nhận khoản tiền mặt này.');
         $this->redirect('/admin/bookings/detail?id=' . $id);
+    }
+
+    public function archive(): void {
+        $this->requirePost();
+        $id = (int)($_POST['booking_id'] ?? 0);
+        $returnTo = trim((string)($_POST['return_to'] ?? ''));
+        if (!str_starts_with($returnTo, '/admin/')) {
+            $returnTo = '/admin/bookings';
+        }
+
+        if ($id > 0 && $this->bookingModel->archive($id)) {
+            flash('success', 'Đã lưu trữ đơn thuê. Dữ liệu thanh toán và biên bản vẫn được giữ nguyên.');
+        } else {
+            flash('error', 'Chỉ có thể lưu trữ đơn đã hoàn thành, đã hủy hoặc bị từ chối.');
+        }
+        $this->redirect($returnTo);
+    }
+
+    public function restore(): void {
+        $this->requirePost();
+        $id = (int)($_POST['booking_id'] ?? 0);
+        $returnTo = trim((string)($_POST['return_to'] ?? ''));
+        if (!str_starts_with($returnTo, '/admin/')) {
+            $returnTo = '/admin/bookings?archive=archived';
+        }
+
+        if ($id > 0 && $this->bookingModel->restoreArchived($id)) {
+            flash('success', 'Đã khôi phục đơn thuê khỏi kho lưu trữ.');
+        } else {
+            flash('error', 'Không thể khôi phục đơn thuê này.');
+        }
+        $this->redirect($returnTo);
     }
 }
