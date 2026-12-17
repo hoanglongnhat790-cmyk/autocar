@@ -184,6 +184,10 @@ CREATE TABLE bookings (
     return_date DATETIME NOT NULL,
     rental_days INT NOT NULL,
     delivery_type ENUM('pickup', 'delivery') DEFAULT 'pickup',
+    delivery_lat DECIMAL(10, 7) DEFAULT NULL,
+    delivery_lng DECIMAL(10, 7) DEFAULT NULL,
+    delivery_address VARCHAR(255) DEFAULT NULL,
+    delivery_confirmed TINYINT(1) NOT NULL DEFAULT 0,
     promo_code VARCHAR(30) DEFAULT '',
     discount_amount INT DEFAULT 0,
     total_amount INT NOT NULL,
@@ -238,6 +242,36 @@ CREATE TABLE momo_payment_orders (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     KEY idx_momo_payment_orders_booking (booking_id, status, created_at),
     CONSTRAINT fk_momo_payment_orders_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE refund_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id INT NOT NULL,
+    customer_id INT DEFAULT NULL,
+    requested_amount INT NOT NULL,
+    reason TEXT NOT NULL,
+    status ENUM('pending', 'approved', 'processing', 'completed', 'rejected') NOT NULL DEFAULT 'pending',
+    admin_note VARCHAR(500) DEFAULT '',
+    processed_by VARCHAR(100) DEFAULT NULL,
+    processed_at DATETIME DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_refund_booking (booking_id, status),
+    KEY idx_refund_customer (customer_id, created_at),
+    CONSTRAINT fk_refund_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
+    CONSTRAINT fk_refund_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE refund_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    refund_id INT NOT NULL,
+    from_status VARCHAR(30) DEFAULT NULL,
+    to_status VARCHAR(30) NOT NULL,
+    note VARCHAR(500) DEFAULT '',
+    changed_by VARCHAR(100) DEFAULT 'system',
+    changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_refund_logs_refund (refund_id, changed_at),
+    CONSTRAINT fk_refund_logs_refund FOREIGN KEY (refund_id) REFERENCES refund_requests(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE booking_status_logs (
@@ -346,63 +380,75 @@ INSERT INTO car_colors (name, hex_code, status) VALUES
 
 INSERT INTO cars
 (name, brand, category, seats, transmission, fuel, consumption, price_per_day, city, district, rating, trips, image, features, host_name, description, plate_number, color, model_year, vin, registration_expiry, insurance_expiry, registration_image, insurance_image, odometer, lat, lng, speed, status) VALUES
-('VinFast VF 8 Plus 2025', 'VinFast', 'Xe điện', 5, 'Số tự động', 'Điện', '420 km/lần sạc', 1150000, 'Hà Nội', 'Cầu Giấy, Hà Nội', 4.9, 68, 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Minh Tuấn Auto', 'SUV điện thông minh trang bị trợ lý ảo tiếng Việt, miễn phí sạc tại trạm V-Green.', '30A-12345', 'Xanh đêm', 2025, 'VF8E5A202500128', '2027-06-30', '2027-05-20', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 12500, 21.028500, 105.804800, 0, 'available'),
-('Mazda 3 Luxury 2024', 'Mazda', '4 chỗ', 4, 'Số tự động', 'Xăng', '6.2L/100km', 750000, 'Hà Nội', 'Thanh Xuân, Hà Nội', 4.8, 112, 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80', 'Cảm biến lùi,Bản đồ GPS,Cửa sổ trời', 'Hoàng Nam Car', 'Thiết kế KODO sang trọng, vận hành êm ái, tiết kiệm nhiên liệu.', '29B-45678', 'Trắng', 2024, 'JMZBNKAA2R1234567', '2027-03-15', '2026-12-10', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 28600, 21.027800, 105.834200, 42, 'available'),
-('Hyundai SantaFe Calligraphy 2025', 'Hyundai', '7 chỗ', 7, 'Số tự động', 'Dầu', '6.8L/100km', 1350000, 'TP.HCM', 'Quận 7, TP.HCM', 5.0, 54, 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Saigon Premium Fleet', 'SUV 7 chỗ thế hệ mới rộng rãi cho gia đình du lịch dài ngày.', '51G-11223', 'Đen', 2025, 'KMHS281AWLU123456', '2028-01-20', '2027-11-11', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 8900, 10.776900, 106.700900, 0, 'rented'),
-('Toyota Corolla Cross 1.8V 2024', 'Toyota', '5 chỗ', 5, 'Số tự động', 'Xăng', '6.5L/100km', 890000, 'Đà Nẵng', 'Hải Châu, Đà Nẵng', 4.9, 95, 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cảm biến lùi,Bản đồ GPS', 'Đà Nẵng Travel Car', 'Gầm cao linh hoạt, giao xe miễn phí tại sân bay Quốc tế Đà Nẵng.', '43A-55667', 'Bạc', 2024, 'RKTB21A1234567890', '2027-08-08', '2027-07-30', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 34200, 16.054400, 108.202200, 35, 'available'),
-('Ford Ranger Wildtrak 2024', 'Ford', 'Bán tải', 5, 'Số tự động', 'Dầu', '7.5L/100km', 1100000, 'Phú Quốc', 'Dương Đông, Phú Quốc', 4.8, 41, 'https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Bản đồ GPS', 'Đảo Ngọc Auto', 'Bán tải mạnh mẽ chinh phục mọi cung đường đảo ngọc.', '83C-99001', 'Xám', 2024, 'MCA2UXXH9R1234567', '2026-12-30', '2027-01-15', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 41800, 10.238100, 103.932800, 0, 'maintenance'),
-('Kia Carnival Signature 2024', 'Kia', '7 chỗ', 7, 'Số tự động', 'Dầu', '7.0L/100km', 1650000, 'Hà Nội', 'Long Biên, Hà Nội', 4.9, 73, 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'VIP Limousine Hà Nội', 'MPV 7 ghế thương gia chỉnh điện, cửa lùa tự động.', '22A-77889', 'Đen', 2024, 'KNAMC81ADR1234567', '2027-10-05', '2027-09-22', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 19700, 21.033800, 105.849100, 28, 'available'),
-('Toyota Camry 2.5Q 2023', 'Toyota', '4 chỗ', 5, 'Số tự động', 'Xăng', '7.5L/100km', 1050000, 'TP.HCM', 'Quận 1, TP.HCM', 4.9, 32, 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=900&q=80', 'Camera lùi,Cảm biến lùi,Bản đồ GPS,Cửa sổ trời', 'VietCar Premium', 'Sedan hạng D rộng rãi, nội thất tiện nghi, phù hợp công tác và du lịch gia đình.', '51K-88001', 'Đen', 2023, 'JTNB11HK803012345', '2027-09-15', '2027-08-20', '', '', 22100, 10.776900, 106.700900, 0, 'available'),
-('Honda City RS 2024', 'Honda', '4 chỗ', 5, 'Số tự động', 'Xăng', '5.7L/100km', 680000, 'Hà Nội', 'Cầu Giấy, Hà Nội', 4.8, 48, 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=900&q=80', 'Camera lùi,Cảm biến lùi,Kết nối Bluetooth,Bản đồ GPS', 'Hanoi City Car', 'Sedan đô thị tiết kiệm nhiên liệu, dễ lái và thuận tiện cho những chuyến đi trong thành phố.', '30K-88004', 'Trắng', 2024, 'MRHGN2680RT100234', '2027-11-10', '2027-10-15', '', '', 14300, 21.028500, 105.804800, 0, 'available'),
-('Kia Seltos Premium 2024', 'Kia', '5 chỗ', 5, 'Số tự động', 'Xăng', '6.5L/100km', 820000, 'Đà Nẵng', 'Hải Châu, Đà Nẵng', 4.9, 27, 'https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Danang Drive', 'SUV đô thị gầm cao, khoang hành khách rộng và tiện nghi cho chuyến đi biển.', '43A-88007', 'Xám', 2024, 'KNAPB813MRT200345', '2027-07-22', '2027-06-30', '', '', 18400, 16.054400, 108.202200, 0, 'available'),
-('Mitsubishi Xpander Cross 2023', 'Mitsubishi', '7 chỗ', 7, 'Số tự động', 'Xăng', '7.0L/100km', 900000, 'TP.HCM', 'Thủ Đức, TP.HCM', 4.8, 39, 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=900&q=80', 'Camera lùi,Cảm biến lùi,Bản đồ GPS,Điều hòa tự động', 'Saigon Family Fleet', 'MPV 7 chỗ linh hoạt, nhiều không gian hành lý cho gia đình và nhóm bạn.', '51G-88010', 'Bạc', 2023, 'MK2LRNC1WRJ000456', '2027-08-18', '2027-08-01', '', '', 25600, 10.850500, 106.771700, 0, 'available'),
-('Ford Everest Titanium 2024', 'Ford', '7 chỗ', 7, 'Số tự động', 'Dầu', '8.5L/100km', 1450000, 'Hà Nội', 'Long Biên, Hà Nội', 5.0, 29, 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Capital SUV', 'SUV 7 chỗ mạnh mẽ, phù hợp đường dài và những chuyến khám phá cùng gia đình.', '30H-88013', 'Đen', 2024, 'MNBUMFF80RW100567', '2028-02-14', '2027-12-20', '', '', 11200, 21.033800, 105.849100, 0, 'available'),
-('Hyundai Tucson 2.0 Đặc biệt 2024', 'Hyundai', '5 chỗ', 5, 'Số tự động', 'Xăng', '7.8L/100km', 980000, 'TP.HCM', 'Bình Thạnh, TP.HCM', 4.9, 34, 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'VietCar Premium', 'Crossover 5 chỗ thiết kế hiện đại, vận hành êm và nhiều tiện nghi an toàn.', '51L-88016', 'Trắng', 2024, 'KMHJC81EARU100678', '2027-12-01', '2027-11-15', '', '', 15900, 10.801200, 106.710800, 0, 'available'),
-('VinFast VF e34 Plus 2023', 'VinFast', 'Xe điện', 5, 'Số tự động', 'Điện', '285 km/lần sạc', 880000, 'Đà Nẵng', 'Sơn Trà, Đà Nẵng', 4.8, 52, 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cảm biến lùi,Bản đồ GPS,Trợ lý giọng nói', 'Green Mobility', 'Xe điện êm ái, thân thiện môi trường, phù hợp khám phá thành phố và vùng ven.', '43A-88019', 'Xanh đêm', 2023, 'VF34E5A202300789', '2027-07-05', '2027-06-25', '', '', 21400, 16.067800, 108.220800, 0, 'available'),
-('Honda CR-V G 2023', 'Honda', '7 chỗ', 7, 'Số tự động', 'Xăng', '7.4L/100km', 1180000, 'Hà Nội', 'Thanh Xuân, Hà Nội', 4.9, 44, 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80', 'Camera lùi,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Hanoi Family Car', 'SUV gia đình 7 chỗ, khoang lái rộng, phù hợp đi tỉnh và hành trình dài.', '30K-88022', 'Bạc', 2023, 'MRHRW1830PT100890', '2027-09-28', '2027-09-10', '', '', 27300, 20.999800, 105.801200, 0, 'available'),
-('Mazda CX-5 Premium 2024', 'Mazda', '5 chỗ', 5, 'Số tự động', 'Xăng', '7.0L/100km', 920000, 'TP.HCM', 'Quận 7, TP.HCM', 4.9, 61, 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Saigon Premium Fleet', 'Crossover sang trọng, cân bằng giữa sự thoải mái và khả năng vận hành linh hoạt.', '51K-88025', 'Đỏ', 2024, 'JM6KF2W7AR0100901', '2028-01-12', '2027-12-30', '', '', 13800, 10.729100, 106.719700, 0, 'available'),
-('Toyota Vios G 2024', 'Toyota', '4 chỗ', 5, 'Số tự động', 'Xăng', '5.8L/100km', 620000, 'Đà Nẵng', 'Ngũ Hành Sơn, Đà Nẵng', 4.7, 79, 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80', 'Camera lùi,Cảm biến lùi,Bluetooth,Bản đồ GPS', 'Danang Drive', 'Sedan tiết kiệm, dễ sử dụng và phù hợp cho nhu cầu di chuyển hằng ngày.', '43A-88028', 'Trắng', 2024, 'RL4B23F30R1101012', '2027-10-20', '2027-10-05', '', '', 16500, 16.047100, 108.246200, 0, 'available'),
-('Mercedes-Benz C300 AMG 2024', 'Mercedes', '4 chỗ', 5, 'Số tự động', 'Xăng', '7.6L/100km', 2250000, 'TP.HCM', 'Quận 1, TP.HCM', 5.0, 24, 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Saigon Luxury Fleet', 'Sedan thể thao hạng sang với gói ngoại thất AMG, nội thất da cao cấp và âm thanh Burmester.', '51K-88031', 'Đen', 2024, 'W1KWF8HB5RR101123', '2028-03-18', '2028-02-28', '', '', 9200, 10.775600, 106.701900, 0, 'available'),
-('Mercedes-Benz GLC 300 4MATIC 2024', 'Mercedes', '5 chỗ', 5, 'Số tự động', 'Xăng', '8.2L/100km', 2650000, 'Hà Nội', 'Hoàn Kiếm, Hà Nội', 5.0, 19, 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=900&q=80', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Hanoi Luxury Auto', 'SUV hạng sang dẫn động 4 bánh toàn thời gian, êm ái và đẳng cấp cho công tác, sự kiện.', '30K-88034', 'Trắng', 2024, 'W1N0G8EB6RF101234', '2028-04-22', '2028-03-15', '', '', 7800, 21.028900, 105.852500, 0, 'available');
+('VinFast VF 8 Plus 2025', 'VinFast', 'Xe điện', 5, 'Số tự động', 'Điện', '420 km/lần sạc', 1150000, 'Hà Nội', 'Cầu Giấy, Hà Nội', 4.9, 68, 'images/cars/vf8-xanh-dem.jpg', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Minh Tuấn Auto', 'SUV điện thông minh trang bị trợ lý ảo tiếng Việt, miễn phí sạc tại trạm V-Green khắp Hà Nội.', '30A-12345', 'Xanh đêm', 2025, 'VF8E5A202500128', '2027-06-30', '2027-05-20', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 12500, 21.028500, 105.804800, 0, 'available'),
+('Mazda 3 Luxury 2024', 'Mazda', '4 chỗ', 4, 'Số tự động', 'Xăng', '6.2L/100km', 750000, 'Hà Nội', 'Thanh Xuân, Hà Nội', 4.8, 112, 'images/cars/mazda3-trang.jpg', 'Cảm biến lùi,Bản đồ GPS,Cửa sổ trời', 'Hoàng Nam Car', 'Thiết kế KODO sang trọng, vận hành êm ái, tiết kiệm nhiên liệu trên phố Hà Nội.', '29B-45678', 'Trắng', 2024, 'JMZBNKAA2R1234567', '2027-03-15', '2026-12-10', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 28600, 21.001200, 105.811500, 42, 'available'),
+('Hyundai SantaFe Calligraphy 2025', 'Hyundai', '7 chỗ', 7, 'Số tự động', 'Dầu', '6.8L/100km', 1350000, 'Hà Nội', 'Đống Đa, Hà Nội', 5.0, 54, 'images/cars/santafe-den.jpg', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'VietCar Đống Đa', 'SUV 7 chỗ thế hệ mới rộng rãi cho gia đình di chuyển nội đô và ngoại thành Hà Nội.', '30G-11223', 'Đen', 2025, 'KMHS281AWLU123456', '2028-01-20', '2027-11-11', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 8900, 21.018100, 105.829200, 0, 'rented'),
+('Toyota Corolla Cross 1.8V 2024', 'Toyota', '5 chỗ', 5, 'Số tự động', 'Xăng', '6.5L/100km', 890000, 'Hà Nội', 'Tây Hồ, Hà Nội', 4.9, 95, 'images/cars/corollacross-xam.jpg', 'Camera 360,Cảm biến lùi,Bản đồ GPS', 'Tây Hồ Auto', 'Gầm cao linh hoạt, hỗ trợ giao xe tận nơi tại khu vực Tây Hồ và sân bay Nội Bài.', '30H-55667', 'Xám', 2024, 'RKTB21A1234567890', '2027-08-08', '2027-07-30', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 34200, 21.069500, 105.818600, 35, 'available'),
+('Ford Ranger Wildtrak 2024', 'Ford', 'Bán tải', 5, 'Số tự động', 'Dầu', '7.5L/100km', 1100000, 'Hà Nội', 'Nam Từ Liêm, Hà Nội', 4.8, 41, 'images/cars/ranger-xam.jpg', 'Camera 360,Cửa sổ trời,Bản đồ GPS', 'Thủ Đô Auto', 'Bán tải mạnh mẽ phù hợp công tác và những chuyến đi cuối tuần quanh Hà Nội.', '30C-99001', 'Xám', 2024, 'MCA2UXXH9R1234567', '2026-12-30', '2027-01-15', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 41800, 21.015600, 105.764400, 0, 'maintenance'),
+('Kia Carnival Signature 2024', 'Kia', '7 chỗ', 7, 'Số tự động', 'Dầu', '7.0L/100km', 1650000, 'Hà Nội', 'Long Biên, Hà Nội', 4.9, 73, 'images/cars/carnival-den.jpg', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'VIP Limousine Hà Nội', 'MPV 7 ghế thương gia chỉnh điện, cửa lùa tự động, đón tiễn sân bay Nội Bài.', '30E-77889', 'Đen', 2024, 'KNAMC81ADR1234567', '2027-10-05', '2027-09-22', 'https://placehold.co/600x400/0f766e/ffffff?text=Dang+ky+xe', 'https://placehold.co/600x400/1e3a8a/ffffff?text=Bao+hiem', 19700, 21.038800, 105.879100, 28, 'available'),
+('Toyota Camry 2.5Q 2023', 'Toyota', '4 chỗ', 5, 'Số tự động', 'Xăng', '7.5L/100km', 1050000, 'Hà Nội', 'Hai Bà Trưng, Hà Nội', 4.9, 32, 'images/cars/camry-xam.jpg', 'Camera lùi,Cảm biến lùi,Bản đồ GPS,Cửa sổ trời', 'VietCar Premium', 'Sedan hạng D rộng rãi, nội thất tiện nghi, phù hợp công tác và đón đối tác tại Hà Nội.', '30K-88001', 'Xám', 2023, 'JTNB11HK803012345', '2027-09-15', '2027-08-20', '', '', 22100, 21.009100, 105.854800, 0, 'available'),
+('Honda City RS 2024', 'Honda', '4 chỗ', 5, 'Số tự động', 'Xăng', '5.7L/100km', 680000, 'Hà Nội', 'Cầu Giấy, Hà Nội', 4.8, 48, 'images/cars/city-trang.jpg', 'Camera lùi,Cảm biến lùi,Kết nối Bluetooth,Bản đồ GPS', 'Hanoi City Car', 'Sedan đô thị tiết kiệm nhiên liệu, dễ lái và thuận tiện cho những chuyến đi trong nội thành Hà Nội.', '30K-88004', 'Trắng', 2024, 'MRHGN2680RT100234', '2027-11-10', '2027-10-15', '', '', 14300, 21.035200, 105.792400, 0, 'available'),
+('Kia Seltos Premium 2024', 'Kia', '5 chỗ', 5, 'Số tự động', 'Xăng', '6.5L/100km', 820000, 'Hà Nội', 'Ba Đình, Hà Nội', 4.9, 27, 'images/cars/seltos-xam.jpg', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Ba Đình Drive', 'SUV đô thị gầm cao, khoang hành khách rộng và tiện nghi cho mọi cung đường Hà Nội.', '30K-88007', 'Xám', 2024, 'KNAPB813MRT200345', '2027-07-22', '2027-06-30', '', '', 18400, 21.034100, 105.819800, 0, 'available'),
+('Mitsubishi Xpander Cross 2023', 'Mitsubishi', '7 chỗ', 7, 'Số tự động', 'Xăng', '7.0L/100km', 900000, 'Hà Nội', 'Hà Đông, Hà Nội', 4.8, 39, 'images/cars/xpander-bac.jpg', 'Camera lùi,Cảm biến lùi,Bản đồ GPS,Điều hòa tự động', 'Hanoi Family Fleet', 'MPV 7 chỗ linh hoạt, nhiều không gian hành lý cho gia đình và nhóm bạn tại Hà Nội.', '30K-88010', 'Bạc', 2023, 'MK2LRNC1WRJ000456', '2027-08-18', '2027-08-01', '', '', 25600, 20.971200, 105.778900, 0, 'available'),
+('Ford Everest Titanium 2024', 'Ford', '7 chỗ', 7, 'Số tự động', 'Dầu', '8.5L/100km', 1450000, 'Hà Nội', 'Long Biên, Hà Nội', 5.0, 29, 'images/cars/everest-den.jpg', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Capital SUV', 'SUV 7 chỗ mạnh mẽ, phù hợp đường dài từ Hà Nội đi các tỉnh lân cận.', '30H-88013', 'Đen', 2024, 'MNBUMFF80RW100567', '2028-02-14', '2027-12-20', '', '', 11200, 21.046200, 105.890200, 0, 'available'),
+('Hyundai Tucson 2.0 Đặc biệt 2024', 'Hyundai', '5 chỗ', 5, 'Số tự động', 'Xăng', '7.8L/100km', 980000, 'Hà Nội', 'Hoàng Mai, Hà Nội', 4.9, 34, 'images/cars/tucson-bac.jpg', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'VietCar Premium', 'Crossover 5 chỗ thiết kế hiện đại, vận hành êm và nhiều tiện nghi an toàn.', '30L-88016', 'Bạc', 2024, 'KMHJC81EARU100678', '2027-12-01', '2027-11-15', '', '', 15900, 20.976500, 105.847600, 0, 'available'),
+('VinFast VF e34 Plus 2023', 'VinFast', 'Xe điện', 5, 'Số tự động', 'Điện', '285 km/lần sạc', 880000, 'Hà Nội', 'Bắc Từ Liêm, Hà Nội', 4.8, 52, 'images/cars/vfe34-xanh-dem.jpg', 'Camera 360,Cảm biến lùi,Bản đồ GPS,Trợ lý giọng nói', 'Green Mobility Hà Nội', 'Xe điện êm ái, thân thiện môi trường, phù hợp di chuyển hằng ngày trong nội thành Hà Nội.', '30K-88019', 'Xanh đêm', 2023, 'VF34E5A202300789', '2027-07-05', '2027-06-25', '', '', 21400, 21.070200, 105.774500, 0, 'available'),
+('Honda CR-V G 2023', 'Honda', '7 chỗ', 7, 'Số tự động', 'Xăng', '7.4L/100km', 1180000, 'Hà Nội', 'Thanh Xuân, Hà Nội', 4.9, 44, 'images/cars/crv-bac.jpg', 'Camera lùi,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Hanoi Family Car', 'SUV gia đình 7 chỗ, khoang lái rộng, xuất phát thuận tiện từ khu vực Thanh Xuân, Hà Nội.', '30K-88022', 'Bạc', 2023, 'MRHRW1830PT100890', '2027-09-28', '2027-09-10', '', '', 27300, 20.996800, 105.803200, 0, 'available'),
+('Mazda CX-5 Premium 2024', 'Mazda', '5 chỗ', 5, 'Số tự động', 'Xăng', '7.0L/100km', 920000, 'Hà Nội', 'Mỹ Đình, Nam Từ Liêm, Hà Nội', 4.9, 61, 'images/cars/cx5-do.jpg', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Mỹ Đình Fleet', 'Crossover sang trọng, cân bằng giữa sự thoải mái và khả năng vận hành linh hoạt.', '30K-88025', 'Đỏ', 2024, 'JM6KF2W7AR0100901', '2028-01-12', '2027-12-30', '', '', 13800, 21.021800, 105.770400, 0, 'available'),
+('Toyota Vios G 2024', 'Toyota', '4 chỗ', 5, 'Số tự động', 'Xăng', '5.8L/100km', 620000, 'Hà Nội', 'Đống Đa, Hà Nội', 4.7, 79, 'images/cars/vios-trang.jpg', 'Camera lùi,Cảm biến lùi,Bluetooth,Bản đồ GPS', 'Hanoi City Drive', 'Sedan tiết kiệm, dễ sử dụng và phù hợp cho nhu cầu di chuyển hằng ngày tại Hà Nội.', '30K-88028', 'Trắng', 2024, 'RL4B23F30R1101012', '2027-10-20', '2027-10-05', '', '', 16500, 21.014500, 105.823500, 0, 'available'),
+('Mercedes-Benz C300 AMG 2024', 'Mercedes', '4 chỗ', 5, 'Số tự động', 'Xăng', '7.6L/100km', 2250000, 'Hà Nội', 'Ba Đình, Hà Nội', 5.0, 24, 'images/cars/c300-den.jpg', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Hanoi Luxury Fleet', 'Sedan thể thao hạng sang với gói ngoại thất AMG, nội thất da cao cấp và âm thanh Burmester.', '30K-88031', 'Đen', 2024, 'W1KWF8HB5RR101123', '2028-03-18', '2028-02-28', '', '', 9200, 21.037800, 105.838400, 0, 'available'),
+('Mercedes-Benz GLC 300 4MATIC 2024', 'Mercedes', '5 chỗ', 5, 'Số tự động', 'Xăng', '8.2L/100km', 2650000, 'Hà Nội', 'Hoàn Kiếm, Hà Nội', 5.0, 19, 'images/cars/glc300-trang.jpg', 'Camera 360,Cửa sổ trời,Cảm biến lùi,Bản đồ GPS', 'Hanoi Luxury Auto', 'SUV hạng sang dẫn động 4 bánh toàn thời gian, êm ái và đẳng cấp cho công tác, sự kiện tại Hà Nội.', '30K-88034', 'Trắng', 2024, 'W1N0G8EB6RF101234', '2028-04-22', '2028-03-15', '', '', 7800, 21.028900, 105.852500, 0, 'available');
 
 INSERT INTO car_variants (car_id, color, plate_number, plate_type, image, is_active)
 SELECT id, color, NULLIF(plate_number, ''), plate_type, image, 1 FROM cars;
 
 INSERT INTO car_variants (car_id, color, plate_number, plate_type, image, is_active)
-SELECT c.id, v.color, v.plate, 'white', c.image, 1
+SELECT c.id, v.color, v.plate, 'white', v.image, 1
 FROM cars c
 JOIN (
-    SELECT '51K-88001' AS base_plate, 'Trắng' AS color, '51K-88002' AS plate
-    UNION ALL SELECT '51K-88001', 'Bạc', '51K-88003'
-    UNION ALL SELECT '30K-88004', 'Đỏ', '30K-88005'
-    UNION ALL SELECT '30K-88004', 'Đen', '30K-88006'
-    UNION ALL SELECT '43A-88007', 'Trắng', '43A-88008'
-    UNION ALL SELECT '43A-88007', 'Xanh đêm', '43A-88009'
-    UNION ALL SELECT '51G-88010', 'Đen', '51G-88011'
-    UNION ALL SELECT '51G-88010', 'Trắng', '51G-88012'
-    UNION ALL SELECT '30H-88013', 'Bạc', '30H-88014'
-    UNION ALL SELECT '30H-88013', 'Xám', '30H-88015'
-    UNION ALL SELECT '51L-88016', 'Đen', '51L-88017'
-    UNION ALL SELECT '51L-88016', 'Đỏ', '51L-88018'
-    UNION ALL SELECT '43A-88019', 'Trắng', '43A-88020'
-    UNION ALL SELECT '43A-88019', 'Bạc', '43A-88021'
-    UNION ALL SELECT '30K-88022', 'Đen', '30K-88023'
-    UNION ALL SELECT '30K-88022', 'Trắng', '30K-88024'
-    UNION ALL SELECT '51K-88025', 'Trắng', '51K-88026'
-    UNION ALL SELECT '51K-88025', 'Xám', '51K-88027'
-    UNION ALL SELECT '43A-88028', 'Bạc', '43A-88029'
-    UNION ALL SELECT '43A-88028', 'Đen', '43A-88030'
-    UNION ALL SELECT '51K-88031', 'Trắng', '51K-88032'
-    UNION ALL SELECT '51K-88031', 'Xanh đêm', '51K-88033'
-    UNION ALL SELECT '30K-88034', 'Đen', '30K-88035'
-    UNION ALL SELECT '30K-88034', 'Bạc', '30K-88036'
+    SELECT '30A-12345' AS base_plate, 'Đen' AS color, '30A-12346' AS plate, 'images/cars/vf8-den.jpg' AS image
+    UNION ALL SELECT '30A-12345', 'Đỏ', '30A-12347', 'images/cars/vf8-do.jpg'
+    UNION ALL SELECT '29B-45678', 'Xám', '29B-45679', 'images/cars/mazda3-xam.jpg'
+    UNION ALL SELECT '29B-45678', 'Đỏ', '29B-45680', 'images/cars/mazda3-do.jpg'
+    UNION ALL SELECT '30G-11223', 'Trắng', '30G-11224', 'images/cars/santafe-trang.jpg'
+    UNION ALL SELECT '30G-11223', 'Xám', '30G-11225', 'images/cars/santafe-xam.jpg'
+    UNION ALL SELECT '30H-55667', 'Trắng', '30H-55668', 'images/cars/corollacross-trang.jpg'
+    UNION ALL SELECT '30H-55667', 'Đen', '30H-55669', 'images/cars/corollacross-den.jpg'
+    UNION ALL SELECT '30C-99001', 'Đen', '30C-99002', 'images/cars/ranger-den.jpg'
+    UNION ALL SELECT '30C-99001', 'Xanh dương', '30C-99003', 'images/cars/ranger-xanh-duong.jpg'
+    UNION ALL SELECT '30E-77889', 'Bạc', '30E-77890', 'images/cars/carnival-bac.jpg'
+    UNION ALL SELECT '30E-77889', 'Xanh đêm', '30E-77891', 'images/cars/carnival-xanh-dem.jpg'
+    UNION ALL SELECT '30K-88001', 'Bạc', '30K-88002', 'images/cars/camry-bac.jpg'
+    UNION ALL SELECT '30K-88001', 'Xanh dương', '30K-88003', 'images/cars/camry-xanh-duong.jpg'
+    UNION ALL SELECT '30K-88004', 'Đỏ', '30K-88005', 'images/cars/city-do.jpg'
+    UNION ALL SELECT '30K-88004', 'Đen', '30K-88006', 'images/cars/city-den.jpg'
+    UNION ALL SELECT '30K-88007', 'Trắng', '30K-88008', 'images/cars/seltos-trang.jpg'
+    UNION ALL SELECT '30K-88007', 'Xanh đêm', '30K-88009', 'images/cars/seltos-xanh-dem.jpg'
+    UNION ALL SELECT '30K-88010', 'Trắng', '30K-88011', 'images/cars/xpander-trang.jpg'
+    UNION ALL SELECT '30K-88010', 'Nâu', '30K-88012', 'images/cars/xpander-nau.jpg'
+    UNION ALL SELECT '30H-88013', 'Trắng', '30H-88014', 'images/cars/everest-trang.jpg'
+    UNION ALL SELECT '30H-88013', 'Bạc', '30H-88015', 'images/cars/everest-bac.jpg'
+    UNION ALL SELECT '30L-88016', 'Đen', '30L-88017', 'images/cars/tucson-den.jpg'
+    UNION ALL SELECT '30L-88016', 'Đỏ', '30L-88018', 'images/cars/tucson-do.jpg'
+    UNION ALL SELECT '30K-88019', 'Trắng', '30K-88020', 'images/cars/vfe34-trang.jpg'
+    UNION ALL SELECT '30K-88019', 'Đỏ', '30K-88021', 'images/cars/vfe34-do.jpg'
+    UNION ALL SELECT '30K-88022', 'Trắng', '30K-88023', 'images/cars/crv-trang.jpg'
+    UNION ALL SELECT '30K-88022', 'Xám', '30K-88024', 'images/cars/crv-xam.jpg'
+    UNION ALL SELECT '30K-88025', 'Trắng', '30K-88026', 'images/cars/cx5-trang.jpg'
+    UNION ALL SELECT '30K-88025', 'Xám', '30K-88027', 'images/cars/cx5-xam.jpg'
+    UNION ALL SELECT '30K-88028', 'Bạc', '30K-88029', 'images/cars/vios-bac.jpg'
+    UNION ALL SELECT '30K-88028', 'Đen', '30K-88030', 'images/cars/vios-den.jpg'
+    UNION ALL SELECT '30K-88031', 'Trắng', '30K-88032', 'images/cars/c300-trang.jpg'
+    UNION ALL SELECT '30K-88031', 'Xanh đêm', '30K-88033', 'images/cars/c300-xanh-dem.jpg'
+    UNION ALL SELECT '30K-88034', 'Đen', '30K-88035', 'images/cars/glc300-den.jpg'
+    UNION ALL SELECT '30K-88034', 'Xanh dương', '30K-88036', 'images/cars/glc300-xanh-duong.jpg'
 ) v ON v.base_plate = c.plate_number;
 
 INSERT INTO customers
 (full_name, phone, email, address, birthday, gender, avatar, identity_number, identity_front, identity_back, driver_license, license_class, license_expiry, license_front, license_back, notes, status) VALUES
 ('Nguyễn Văn Minh', '0912345678', 'minh.nguyen@example.com', '12 Nguyễn Văn Huyên, Cầu Giấy, Hà Nội', '1992-05-14', 'nam', 'https://placehold.co/200x200/10b981/ffffff?text=NM', '001092012345', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+sau', '790123456789', 'B2', '2028-04-10', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+sau', 'Khách thân thiết, thanh toán đúng hạn.', 'active'),
-('Trần Thị Hoa', '0987654321', 'hoa.tran@example.com', '45 Lê Văn Lương, Quận 7, TP.HCM', '1995-09-02', 'nữ', 'https://placehold.co/200x200/0ea5e9/ffffff?text=TH', '002095008876', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+sau', '790987654321', 'C1', '2027-11-05', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+sau', 'Thích xe 7 chỗ cho chuyến đi gia đình.', 'active'),
-('Lê Đức Anh', '0333456789', 'ducanh.le@example.com', '88 Trần Phú, Hải Châu, Đà Nẵng', '1988-01-20', 'nam', 'https://placehold.co/200x200/f59e0b/ffffff?text=LA', '003088001122', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+sau', '803345678901', 'B2', '2029-02-18', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+sau', '', 'active'),
+('Trần Thị Hoa', '0987654321', 'hoa.tran@example.com', '45 Lê Văn Lương, Thanh Xuân, Hà Nội', '1995-09-02', 'nữ', 'https://placehold.co/200x200/0ea5e9/ffffff?text=TH', '002095008876', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+sau', '790987654321', 'C1', '2027-11-05', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+sau', 'Thích xe 7 chỗ cho chuyến đi gia đình.', 'active'),
+('Lê Đức Anh', '0333456789', 'ducanh.le@example.com', '88 Trần Duy Hưng, Cầu Giấy, Hà Nội', '1988-01-20', 'nam', 'https://placehold.co/200x200/f59e0b/ffffff?text=LA', '003088001122', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+sau', '803345678901', 'B2', '2029-02-18', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+sau', '', 'active'),
 ('Phạm Quỳnh Anh', '0909123456', 'quynh.pham@example.com', '7 Hoàng Quốc Việt, Long Biên, Hà Nội', '1999-12-30', 'nữ', 'https://placehold.co/200x200/8b5cf6/ffffff?text=PQ', '004099009988', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=CCCD+mat+sau', '820912345678', 'B1', '2026-08-15', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+truoc', 'https://placehold.co/600x380/e2e8f0/334155?text=Bang+lai+mat+sau', 'Bằng lái sắp hết hạn, cần nhắc nhở.', 'inactive');
 
 INSERT INTO accounts (customer_id, username, email, password_hash, role, status, last_login_at) VALUES
@@ -415,7 +461,7 @@ INSERT INTO bookings
 (booking_code, car_id, customer_id, customer_name, customer_phone, driver_license, pickup_date, return_date, rental_days, delivery_type, promo_code, discount_amount, total_amount, notes, status, created_at) VALUES
 ('VC2026001', 1, 1, 'Nguyễn Văn Minh', '0912345678', '790123456789', '2026-10-20 08:00:00', '2026-10-23 08:00:00', 3, 'delivery', 'CHAO2026', 150000, 3620000, 'Giao xe tại sân bay Nội Bài.', 'completed', '2026-10-18 10:30:00'),
 ('VC2026002', 3, 2, 'Trần Thị Hoa', '0987654321', '790987654321', '2026-11-25 09:00:00', '2026-11-28 09:00:00', 3, 'pickup', '', 0, 4050000, '', 'confirmed', '2026-11-22 14:05:00'),
-('VC2026003', 4, 3, 'Lê Đức Anh', '0333456789', '803345678901', '2026-12-01 07:00:00', '2026-12-04 07:00:00', 3, 'delivery', 'GIAM10', 267000, 3033000, 'Nhận xe tại sân bay Đà Nẵng.', 'pending', '2026-11-24 08:45:00'),
+('VC2026003', 4, 3, 'Lê Đức Anh', '0333456789', '803345678901', '2026-12-01 07:00:00', '2026-12-04 07:00:00', 3, 'delivery', 'GIAM10', 267000, 3033000, 'Nhận xe tại Mỹ Đình, Hà Nội.', 'pending', '2026-11-24 08:45:00'),
 ('VC2026004', 5, 4, 'Phạm Quỳnh Anh', '0909123456', '820912345678', '2026-11-10 08:00:00', '2026-11-12 08:00:00', 2, 'pickup', '', 0, 2190000, 'Khách hủy vì thay đổi lịch trình.', 'cancelled', '2026-09-28 11:20:00');
 
 UPDATE bookings b

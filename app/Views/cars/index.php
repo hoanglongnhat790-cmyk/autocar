@@ -10,14 +10,14 @@
     <div class="home-hero__copy">
       <p class="home-hero__eyebrow">
         <span></span>
-        VietCar · <?= e(t('Thuê xe tự lái')) ?>
+        VietCar · <?= e(t('Thuê xe tự lái Hà Nội')) ?>
         <em class="home-hero__scene-pill" data-hero-chapter>01 / 04 · KHỞI NGUỒN HÀNH TRÌNH</em>
       </p>
-      <h1 class="home-hero__headline"><?= e(t('Chọn xe ưng ý.')) ?><br /><span><?= e(t('Tự do mọi hành trình.')) ?></span></h1>
-      <p class="home-hero__description"><?= e(t('Khám phá các mẫu xe đang sẵn sàng, xem thông tin rõ ràng và đặt lịch thuận tiện.')) ?></p>
+      <h1 class="home-hero__headline"><?= e(t('Chọn xe ưng ý.')) ?><br /><span><?= e(t('Vi vu khắp Hà Nội.')) ?></span></h1>
+      <p class="home-hero__description"><?= e(t('Khám phá các mẫu xe đang sẵn sàng tại Hà Nội, giao nhận tận nơi các quận nội thành và sân bay Nội Bài.')) ?></p>
       <form method="GET" action="<?= base_url('/') ?>" class="home-hero__search" role="search">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="<?= e(t('Tìm tên xe, hãng hoặc khu vực')) ?>" aria-label="<?= e(t('Tìm kiếm xe')) ?>" />
+        <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="<?= e(t('Tìm tên xe, hãng hoặc quận tại Hà Nội')) ?>" aria-label="<?= e(t('Tìm kiếm xe')) ?>" />
         <button type="submit"><?= e(t('Tìm xe')) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
       </form>
     </div>
@@ -216,7 +216,7 @@
           <p class="text-sm text-slate-500 mt-1"><?= (int)$pagination['total'] ?> <?= e(t('xe phù hợp')) ?></p>
         </div>
         <div class="flex flex-col sm:flex-row gap-2">
-          <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="<?= e(t('Tìm tên xe, hãng hoặc khu vực')) ?>"
+          <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="<?= e(t('Tìm tên xe, hãng hoặc quận tại Hà Nội')) ?>"
                  class="h-10 min-w-0 sm:w-64 px-3 rounded-lg border border-slate-200 text-sm" />
           <select name="sort" class="h-10 px-3 rounded-lg border border-slate-200 text-sm">
             <option value="newest" <?= $filters['sort'] === 'newest' ? 'selected' : '' ?>><?= e(t('Mới cập nhật')) ?></option>

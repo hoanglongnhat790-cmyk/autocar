@@ -28,9 +28,9 @@ final class CustomerModelTest extends TestCase {
         $this->assertSame('Nguyễn Văn Kiểm Thử', $customer['full_name']);
         $this->assertSame('0977112233', $customer['phone']);
 
-        $updated = $this->model->update($id, ['address' => 'Đà Nẵng']);
+        $updated = $this->model->update($id, ['address' => 'Cầu Giấy, Hà Nội']);
         $this->assertTrue($updated);
         $after = $this->model->findById($id);
-        $this->assertSame('Đà Nẵng', $after['address']);
+        $this->assertSame('Cầu Giấy, Hà Nội', $after['address']);
     }
 }

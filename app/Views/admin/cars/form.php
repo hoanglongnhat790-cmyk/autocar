@@ -83,10 +83,8 @@ $featureOptions = ['Camera 360', 'Cửa sổ trời', 'Cảm biến lùi', 'Bả
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1.5">Thành phố</label>
-          <select name="city" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm">
-            <?php foreach (['Hà Nội', 'TP.HCM', 'Đà Nẵng', 'Phú Quốc'] as $city): ?>
-              <option value="<?= e($city) ?>" <?= $raw('city', 'Hà Nội') === $city ? 'selected' : '' ?>><?= e($city) ?></option>
-            <?php endforeach; ?>
+          <select name="city" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm bg-slate-50">
+            <option value="Hà Nội" selected>Hà Nội</option>
           </select>
         </div>
         <div>

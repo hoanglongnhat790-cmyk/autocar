@@ -310,20 +310,20 @@ $expiringCustomers = $expiringDocs['customers'] ?? [];
         <span class="w-2.5 h-2.5 rounded-full bg-zinc-600"></span>
         Vị trí đội xe (dữ liệu mẫu)
       </h3>
-      <p class="text-xs text-zinc-500 mt-1">Vị trí minh họa từ dữ liệu mẫu trong CSDL; nhấn thành phố để di chuyển mượt tới khu vực.</p>
+      <p class="text-xs text-zinc-500 mt-1">Vị trí đội xe tại Hà Nội; nhấn khu vực để di chuyển mượt tới từng quận.</p>
     </div>
     <div class="flex flex-wrap gap-2" data-city-tabs>
-      <button type="button" data-city-btn data-ripple onclick="focusCity(16.0544, 106.5, 6, this)" class="map-city-btn is-active px-3 py-1.5 rounded-lg bg-zinc-100 text-xs font-bold">Toàn quốc</button>
-      <button type="button" data-city-btn data-ripple onclick="focusCity(21.0285, 105.8048, 12, this)" class="map-city-btn px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 text-xs font-bold">Hà Nội</button>
-      <button type="button" data-city-btn data-ripple onclick="focusCity(16.0544, 108.2022, 12, this)" class="map-city-btn px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 text-xs font-bold">Đà Nẵng</button>
-      <button type="button" data-city-btn data-ripple onclick="focusCity(10.7769, 106.7009, 12, this)" class="map-city-btn px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 text-xs font-bold">TP.HCM</button>
+      <button type="button" data-city-btn data-ripple onclick="focusCity(21.0285, 105.8342, 12, this)" class="map-city-btn is-active px-3 py-1.5 rounded-lg bg-zinc-100 text-xs font-bold">Toàn Hà Nội</button>
+      <button type="button" data-city-btn data-ripple onclick="focusCity(21.0285, 105.8048, 14, this)" class="map-city-btn px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 text-xs font-bold">Cầu Giấy</button>
+      <button type="button" data-city-btn data-ripple onclick="focusCity(21.0289, 105.8525, 14, this)" class="map-city-btn px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 text-xs font-bold">Hoàn Kiếm</button>
+      <button type="button" data-city-btn data-ripple onclick="focusCity(21.0338, 105.8691, 14, this)" class="map-city-btn px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 text-xs font-bold">Long Biên</button>
     </div>
   </div>
   <div id="fleet-map" class="w-full h-80 rounded-xl border border-zinc-200"></div>
 </div>
 
 <script>
-  const map = L.map('fleet-map').setView([16.0544, 106.5], 6);
+  const map = L.map('fleet-map').setView([21.0285, 105.8342], 12);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
 
   const carIcon = L.divIcon({

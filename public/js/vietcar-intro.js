@@ -34,9 +34,9 @@
       },
       {
         start: CHAPTER_DURATION * 2,
-        label: '03 / 04 · PHỦ SÓNG TOÀN QUỐC',
-        vi: 'Phủ sóng Hà Nội, Đà Nẵng, Thành phố Hồ Chí Minh và Phú Quốc. Đặt lịch nhanh trong sáu mươi giây.',
-        en: 'Across Hanoi, Da Nang, Ho Chi Minh City, and Phu Quoc. Reserve online in sixty seconds.',
+        label: '03 / 04 · PHỦ SÓNG KHẮP HÀ NỘI',
+        vi: 'Phủ sóng khắp các quận nội thành Hà Nội và sân bay Nội Bài. Đặt lịch nhanh trong sáu mươi giây.',
+        en: 'Serving every district across Hanoi and Noi Bai Airport. Reserve online in sixty seconds.',
       },
       {
         start: CHAPTER_DURATION * 3,
@@ -575,10 +575,10 @@
           const baseX = W * 0.56;
           const spanW = W * 0.38;
           const nodes = [
-            { name: 'HÀ NỘI', x: baseX + spanW * 0.12, y: H * 0.32 },
-            { name: 'ĐÀ NẴNG', x: baseX + spanW * 0.48, y: H * 0.23 },
-            { name: 'TP.HCM', x: baseX + spanW * 0.86, y: H * 0.39 },
-            { name: 'PHÚ QUỐC', x: baseX + spanW * 0.62, y: H * 0.6 },
+            { name: 'CẦU GIẤY', x: baseX + spanW * 0.14, y: H * 0.34 },
+            { name: 'TÂY HỒ', x: baseX + spanW * 0.45, y: H * 0.22 },
+            { name: 'HOÀN KIẾM', x: baseX + spanW * 0.82, y: H * 0.38 },
+            { name: 'NỘI BÀI', x: baseX + spanW * 0.58, y: H * 0.58 },
           ];
 
           for (let i = 0; i < nodes.length - 1; i++) {

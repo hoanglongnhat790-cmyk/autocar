@@ -45,7 +45,7 @@ class CarController extends Controller {
         $page = max(1, (int)($_GET['page'] ?? 1));
         $pagination = $this->carModel->getFilteredPage($filters, $page);
         $this->view('cars/index', [
-            'title'        => 'VietCar - Thuê Xe Tự Lái Toàn Quốc',
+            'title'        => 'VietCar - Thuê Xe Tự Lái Hà Nội',
             'cars'         => $pagination['cars'],
             'pagination'   => $pagination,
             'filters'      => $filters,

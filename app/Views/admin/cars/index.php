@@ -170,9 +170,8 @@ $rentalStateLabels = [
     <div>
       <label class="block text-[11px] font-bold text-slate-500 mb-1">Thành phố</label>
       <select name="city" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm">
-        <?php foreach (['all' => 'Tất cả', 'Hà Nội', 'TP.HCM', 'Đà Nẵng', 'Phú Quốc'] as $city): ?>
-          <?php $value = $city === 'Tất cả' ? 'all' : $city; ?>
-          <option value="<?= e($value) ?>" <?= $filters['city'] === $value ? 'selected' : '' ?>><?= e($city) ?></option>
+        <?php foreach (['all' => 'Tất cả (Hà Nội)', 'Hà Nội' => 'Hà Nội'] as $value => $cityLabel): ?>
+          <option value="<?= e($value) ?>" <?= $filters['city'] === $value ? 'selected' : '' ?>><?= e($cityLabel) ?></option>
         <?php endforeach; ?>
       </select>
     </div>
