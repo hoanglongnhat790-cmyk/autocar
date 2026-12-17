@@ -147,7 +147,20 @@
                 </form>
               </td>
               <td class="px-6 py-3 text-right">
-                <div class="inline-flex items-center justify-end gap-2">
+                <div class="inline-flex items-center justify-end gap-2 flex-wrap">
+                  <?php if (($booking['delivery_type'] ?? 'pickup') === 'delivery'): ?>
+                    <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+                      <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode((string)$booking['delivery_lat'] . ',' . (string)$booking['delivery_lng']) ?>"
+                         target="_blank" rel="noopener noreferrer"
+                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                        <i class="fa-solid fa-route"></i> Bắt đầu giao xe
+                      </a>
+                    <?php else: ?>
+                      <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-400 text-[11px] font-semibold" title="Đơn chưa có tọa độ giao xe">
+                        <i class="fa-solid fa-location-crosshairs"></i> Chưa có tọa độ
+                      </span>
+                    <?php endif; ?>
+                  <?php endif; ?>
                   <a href="<?= base_url('/admin/bookings/detail?id=' . (int)$booking['id']) ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-900 hover:text-white text-xs font-bold transition">
                     <i class="fa-solid fa-eye"></i> Xem
                   </a>

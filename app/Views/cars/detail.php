@@ -392,8 +392,8 @@ $plateTypeLabels = [
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1"><?= e(t('Địa chỉ liên hệ')) ?></label>
-            <input type="text" name="customer_address" value="<?= e($prefillAddress) ?>" placeholder="Quận/Huyện, TP" class="w-full h-10 px-3 rounded-xl border border-slate-200" />
+            <label class="block text-xs font-bold text-slate-600 mb-1"><?= e(t('Địa chỉ liên hệ')) ?> <span class="font-normal text-slate-400">(<?= e(t('không bắt buộc')) ?>)</span></label>
+            <input type="text" name="customer_address" value="<?= e($prefillAddress) ?>" placeholder="Quận/Huyện, Hà Nội" class="w-full h-10 px-3 rounded-xl border border-slate-200" />
           </div>
         </div>
 
@@ -401,8 +401,38 @@ $plateTypeLabels = [
           <label class="block text-xs font-bold text-slate-600 mb-1"><?= e(t('Hình thức nhận xe')) ?></label>
           <select name="delivery_type" id="delivery_type" class="w-full h-10 px-3 rounded-xl border border-slate-200">
             <option value="pickup"><?= e(t('Nhận tại vị trí xe (Miễn phí)')) ?></option>
-            <option value="delivery"><?= e(t('Giao xe tận nơi nội thành (+100.000đ)')) ?></option>
+            <option value="delivery"><?= e(t('Giao xe tận nơi tại Hà Nội (+100.000đ)')) ?></option>
           </select>
+        </div>
+
+        <div id="delivery-map-panel"
+             data-car-lat="<?= e((string)($car['lat'] ?? '')) ?>"
+             data-car-lng="<?= e((string)($car['lng'] ?? '')) ?>"
+             class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900"><i class="fa-solid fa-map-location-dot text-emerald-600 mr-1.5"></i>Chọn vị trí giao xe trên Google Maps (chỉ Hà Nội)</p>
+              <p class="text-[11px] text-slate-500">Bấm hoặc kéo ghim đến điểm nhận xe; không cần nhập địa chỉ bằng chữ.</p>
+            </div>
+            <button type="button" id="btn-geolocate-delivery" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-xs font-bold text-slate-700">
+              <i class="fa-solid fa-location-crosshairs text-emerald-600 mr-1"></i>Lấy vị trí hiện tại
+            </button>
+          </div>
+          <div id="delivery-google-map" class="w-full h-64 rounded-xl border border-slate-200 z-0"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] bg-white rounded-xl border border-slate-200 p-2.5">
+            <div><span class="text-slate-400">Tọa độ:</span> <strong id="delivery-coords-label" class="font-mono text-slate-800">—</strong></div>
+            <div><span class="text-slate-400">Địa chỉ tự động:</span> <strong id="delivery-address-label" class="text-slate-700">—</strong></div>
+          </div>
+          <input type="hidden" name="delivery_lat" id="delivery_lat" value="" />
+          <input type="hidden" name="delivery_lng" id="delivery_lng" value="" />
+          <input type="hidden" name="delivery_address" id="delivery_address" value="" />
+          <input type="hidden" name="delivery_confirmed" id="delivery_confirmed" value="0" />
+          <p id="delivery-map-status" class="text-xs rounded-lg px-3 py-2 font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+            Vui lòng chọn điểm giao xe trong khu vực Hà Nội và bấm xác nhận.
+          </p>
+          <button type="button" id="btn-confirm-delivery-location" class="w-full h-10 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+            <i class="fa-solid fa-check-circle mr-1.5"></i>Xác nhận vị trí giao xe
+          </button>
         </div>
 
         <div>
@@ -434,6 +464,7 @@ $plateTypeLabels = [
         <?php endif; ?>
     </div>
     <script src="<?= base_url('/js/face-verification.js') ?>?v=<?= (int)filemtime(__DIR__ . '/../../../public/js/face-verification.js') ?>" defer></script>
+    <script src="<?= base_url('/js/delivery-map.js') ?>?v=<?= (int)filemtime(__DIR__ . '/../../../public/js/delivery-map.js') ?>" defer></script>
   </div>
 
   <!-- Đánh giá từ khách hàng -->

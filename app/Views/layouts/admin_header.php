@@ -12,6 +12,7 @@ $navGroups = [
     ])),
     'ĐƠN HÀNG & ƯU ĐÃI' => array_values(array_filter([
         ['/admin/bookings', 'Đơn thuê', 'fa-file-invoice'],
+        ['/admin/refunds', 'Hoàn tiền', 'fa-rotate-left'],
         $isAdminRole ? ['/admin/promotions', 'Voucher', 'fa-ticket'] : null,
         ['/admin/support', 'Hỗ trợ', 'fa-headset'],
     ])),
@@ -40,6 +41,7 @@ $navGroups = [
   <link rel="stylesheet" href="<?= base_url('css/style.css') ?>" />
   <link rel="stylesheet" href="<?= base_url('css/admin.css') ?>" />
   <link rel="stylesheet" href="<?= base_url('css/theme.css') ?>" />
+  <link rel="stylesheet" href="<?= base_url('css/liquid-glass.css') ?>?v=<?= (int)filemtime(__DIR__ . '/../../../public/css/liquid-glass.css') ?>" />
   <link rel="stylesheet" href="<?= base_url('css/page-transitions.css') ?>" />
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen">

@@ -89,6 +89,73 @@ $remainingAmount = max(0, (int)$booking['total_amount'] - $paidAmount);
     </div>
   </div>
 
+  <?php
+    $canShowRefundSection = $paidAmount > 0 || !empty($refundRequests);
+    $canSubmitRefund = $paidAmount > 0
+        && in_array($booking['payment_status'] ?? 'unpaid', ['deposit_paid', 'paid'], true)
+        && empty($hasActiveRefund);
+  ?>
+  <?php if ($canShowRefundSection): ?>
+    <section id="refund-section" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-rotate-left text-emerald-600 mr-2"></i><?= e(t('Yêu cầu hoàn tiền')) ?></h2>
+          <p class="text-xs text-slate-500 mt-0.5"><?= e(t('Áp dụng cho đơn đã thanh toán. Tối đa bằng số tiền đã thanh toán:')) ?> <strong><?= format_display_currency($paidAmount) ?></strong></p>
+        </div>
+      </div>
+
+      <?php if (!empty($refundRequests)): ?>
+        <?php $latestRefund = $refundRequests[0]; ?>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-4 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900">Yêu cầu #<?= (int)$latestRefund['id'] ?> • Số tiền: <?= format_display_currency((int)$latestRefund['requested_amount']) ?></span>
+            <?= refund_status_badge($latestRefund['status']) ?>
+          </div>
+          <p class="text-slate-700"><strong>Lý do:</strong> <?= e($latestRefund['reason']) ?></p>
+          <?php if (!empty($latestRefund['admin_note'])): ?>
+            <p class="text-slate-700"><strong>Phản hồi từ VietCar:</strong> <?= e($latestRefund['admin_note']) ?></p>
+          <?php endif; ?>
+          <?php if (!empty($latestRefund['processed_by'])): ?>
+            <p class="text-slate-500">Người xử lý: <strong><?= e($latestRefund['processed_by']) ?></strong><?= !empty($latestRefund['processed_at']) ? ' • ' . format_date($latestRefund['processed_at']) : '' ?></p>
+          <?php endif; ?>
+          <?php if (!empty($refundLogs)): ?>
+            <div class="pt-2 border-t border-slate-200">
+              <p class="font-bold text-slate-700 mb-1">Lịch sử xử lý:</p>
+              <ul class="space-y-1 text-slate-600">
+                <?php foreach ($refundLogs as $rlog): ?>
+                  <li>• <strong><?= e($rlog['to_status']) ?></strong> (<?= format_date($rlog['changed_at']) ?> — <?= e($rlog['changed_by']) ?>): <?= e($rlog['note'] ?: '—') ?></li>
+                <?php endforeach; ?>
+              </ul>
+            </div>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
+
+      <?php if ($canSubmitRefund): ?>
+        <form method="POST" action="<?= base_url('/booking/refund') ?>" class="space-y-4 text-sm">
+          <?= csrf_field() ?>
+          <input type="hidden" name="booking_id" value="<?= (int)$booking['id'] ?>" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Số tiền yêu cầu hoàn (VND) *</label>
+              <input type="number" name="requested_amount" required min="1000" max="<?= $paidAmount ?>" value="<?= $paidAmount ?>"
+                     class="w-full h-10 px-3 rounded-xl border border-slate-200 font-bold" />
+              <p class="text-[11px] text-slate-400 mt-1">Tối đa <?= format_vnd($paidAmount) ?></p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Lý do yêu cầu hoàn tiền *</label>
+            <textarea name="reason" rows="3" required minlength="5" placeholder="Nhập lý do bạn muốn yêu cầu hoàn tiền..."
+                      class="w-full p-3 rounded-xl border border-slate-200"></textarea>
+          </div>
+          <button type="submit" class="px-5 h-10 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+            <i class="fa-solid fa-paper-plane mr-1.5"></i> Gửi yêu cầu hoàn tiền
+          </button>
+        </form>
+      <?php endif; ?>
+    </section>
+  <?php endif; ?>
+
   <?php if (($booking['status'] ?? '') === 'completed'): ?>
     <section id="review-form" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm no-print">
       <h2 class="text-lg font-extrabold text-slate-900 mb-2"><?= e(t('Đánh giá trải nghiệm thuê xe')) ?></h2>

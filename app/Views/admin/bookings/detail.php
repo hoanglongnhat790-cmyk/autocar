@@ -25,6 +25,19 @@ $onlineGatewayLabel = $onlineGateway === 'sepay' ? 'SePay' : 'MoMo';
     <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">
       <i class="fa-solid fa-print mr-1"></i> In hóa đơn / Đơn thuê
     </button>
+    <?php if (($booking['delivery_type'] ?? 'pickup') === 'delivery'): ?>
+      <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode((string)$booking['delivery_lat'] . ',' . (string)$booking['delivery_lng']) ?>"
+           target="_blank" rel="noopener noreferrer"
+           class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-bold hover:bg-sky-700 inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-route"></i> Bắt đầu giao xe
+        </a>
+      <?php else: ?>
+        <span class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-500 text-sm font-semibold inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-location-crosshairs"></i> Chưa có tọa độ giao xe
+        </span>
+      <?php endif; ?>
+    <?php endif; ?>
     <?php if (in_array($booking['status'], ['confirmed', 'in_rental', 'completed'], true)): ?>
       <a href="<?= base_url('/admin/bookings/inspection?booking_id=' . (int)$booking['id']) ?>" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">Biên bản bàn giao</a>
     <?php endif; ?>
@@ -64,6 +77,28 @@ $onlineGatewayLabel = $onlineGateway === 'sepay' ? 'SePay' : 'MoMo';
           </div>
         <?php endforeach; ?>
       </div>
+      <?php if (($booking['delivery_type'] ?? 'pickup') === 'delivery'): ?>
+        <div class="mx-6 mb-6 p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <p class="font-extrabold text-sky-900"><i class="fa-solid fa-location-dot mr-1.5"></i>Vị trí giao xe đã xác nhận (Hà Nội)</p>
+            <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+              <p class="text-sky-800">Tọa độ: <strong class="font-mono"><?= e((string)$booking['delivery_lat']) ?>, <?= e((string)$booking['delivery_lng']) ?></strong></p>
+              <?php if (!empty($booking['delivery_address'])): ?>
+                <p class="text-sky-700">Địa chỉ tham chiếu: <?= e($booking['delivery_address']) ?></p>
+              <?php endif; ?>
+            <?php else: ?>
+              <p class="text-amber-700 font-semibold">Đơn này chưa có tọa độ giao xe từ bản đồ.</p>
+            <?php endif; ?>
+          </div>
+          <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode((string)$booking['delivery_lat'] . ',' . (string)$booking['delivery_lng']) ?>"
+               target="_blank" rel="noopener noreferrer"
+               class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+              <i class="fa-solid fa-route"></i> Bắt đầu giao xe (Google Maps)
+            </a>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
     </section>
 
     <!-- Khách hàng -->
@@ -103,6 +138,28 @@ $onlineGatewayLabel = $onlineGateway === 'sepay' ? 'SePay' : 'MoMo';
           Nhân viên đã xác nhận kiểm tra giấy tờ cho trường hợp bỏ qua xác minh khuôn mặt.
         </p>
       <?php endif; ?>
+      <?php if (($booking['delivery_type'] ?? 'pickup') === 'delivery'): ?>
+        <div class="mx-6 mb-6 p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <p class="font-extrabold text-sky-900"><i class="fa-solid fa-location-dot mr-1.5"></i>Vị trí giao xe đã xác nhận (Hà Nội)</p>
+            <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+              <p class="text-sky-800">Tọa độ: <strong class="font-mono"><?= e((string)$booking['delivery_lat']) ?>, <?= e((string)$booking['delivery_lng']) ?></strong></p>
+              <?php if (!empty($booking['delivery_address'])): ?>
+                <p class="text-sky-700">Địa chỉ tham chiếu: <?= e($booking['delivery_address']) ?></p>
+              <?php endif; ?>
+            <?php else: ?>
+              <p class="text-amber-700 font-semibold">Đơn này chưa có tọa độ giao xe từ bản đồ.</p>
+            <?php endif; ?>
+          </div>
+          <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode((string)$booking['delivery_lat'] . ',' . (string)$booking['delivery_lng']) ?>"
+               target="_blank" rel="noopener noreferrer"
+               class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+              <i class="fa-solid fa-route"></i> Bắt đầu giao xe (Google Maps)
+            </a>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
     </section>
 
     <!-- Lịch sử trạng thái -->
@@ -128,6 +185,28 @@ $onlineGatewayLabel = $onlineGateway === 'sepay' ? 'SePay' : 'MoMo';
             </li>
           <?php endforeach; ?>
         </ol>
+      <?php endif; ?>
+      <?php if (($booking['delivery_type'] ?? 'pickup') === 'delivery'): ?>
+        <div class="mx-6 mb-6 p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <p class="font-extrabold text-sky-900"><i class="fa-solid fa-location-dot mr-1.5"></i>Vị trí giao xe đã xác nhận (Hà Nội)</p>
+            <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+              <p class="text-sky-800">Tọa độ: <strong class="font-mono"><?= e((string)$booking['delivery_lat']) ?>, <?= e((string)$booking['delivery_lng']) ?></strong></p>
+              <?php if (!empty($booking['delivery_address'])): ?>
+                <p class="text-sky-700">Địa chỉ tham chiếu: <?= e($booking['delivery_address']) ?></p>
+              <?php endif; ?>
+            <?php else: ?>
+              <p class="text-amber-700 font-semibold">Đơn này chưa có tọa độ giao xe từ bản đồ.</p>
+            <?php endif; ?>
+          </div>
+          <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode((string)$booking['delivery_lat'] . ',' . (string)$booking['delivery_lng']) ?>"
+               target="_blank" rel="noopener noreferrer"
+               class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+              <i class="fa-solid fa-route"></i> Bắt đầu giao xe (Google Maps)
+            </a>
+          <?php endif; ?>
+        </div>
       <?php endif; ?>
     </section>
   </div>
@@ -213,6 +292,28 @@ $onlineGatewayLabel = $onlineGateway === 'sepay' ? 'SePay' : 'MoMo';
           </div>
         <?php endif; ?>
       </div>
+      <?php if (($booking['delivery_type'] ?? 'pickup') === 'delivery'): ?>
+        <div class="mx-6 mb-6 p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <p class="font-extrabold text-sky-900"><i class="fa-solid fa-location-dot mr-1.5"></i>Vị trí giao xe đã xác nhận (Hà Nội)</p>
+            <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+              <p class="text-sky-800">Tọa độ: <strong class="font-mono"><?= e((string)$booking['delivery_lat']) ?>, <?= e((string)$booking['delivery_lng']) ?></strong></p>
+              <?php if (!empty($booking['delivery_address'])): ?>
+                <p class="text-sky-700">Địa chỉ tham chiếu: <?= e($booking['delivery_address']) ?></p>
+              <?php endif; ?>
+            <?php else: ?>
+              <p class="text-amber-700 font-semibold">Đơn này chưa có tọa độ giao xe từ bản đồ.</p>
+            <?php endif; ?>
+          </div>
+          <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode((string)$booking['delivery_lat'] . ',' . (string)$booking['delivery_lng']) ?>"
+               target="_blank" rel="noopener noreferrer"
+               class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+              <i class="fa-solid fa-route"></i> Bắt đầu giao xe (Google Maps)
+            </a>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
     </section>
 
     <!-- Cập nhật trạng thái -->
@@ -252,6 +353,28 @@ $onlineGatewayLabel = $onlineGateway === 'sepay' ? 'SePay' : 'MoMo';
           <i class="fa-solid fa-check mr-1"></i> Lưu trạng thái
         </button>
       </form>
+      <?php if (($booking['delivery_type'] ?? 'pickup') === 'delivery'): ?>
+        <div class="mx-6 mb-6 p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <p class="font-extrabold text-sky-900"><i class="fa-solid fa-location-dot mr-1.5"></i>Vị trí giao xe đã xác nhận (Hà Nội)</p>
+            <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+              <p class="text-sky-800">Tọa độ: <strong class="font-mono"><?= e((string)$booking['delivery_lat']) ?>, <?= e((string)$booking['delivery_lng']) ?></strong></p>
+              <?php if (!empty($booking['delivery_address'])): ?>
+                <p class="text-sky-700">Địa chỉ tham chiếu: <?= e($booking['delivery_address']) ?></p>
+              <?php endif; ?>
+            <?php else: ?>
+              <p class="text-amber-700 font-semibold">Đơn này chưa có tọa độ giao xe từ bản đồ.</p>
+            <?php endif; ?>
+          </div>
+          <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode((string)$booking['delivery_lat'] . ',' . (string)$booking['delivery_lng']) ?>"
+               target="_blank" rel="noopener noreferrer"
+               class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+              <i class="fa-solid fa-route"></i> Bắt đầu giao xe (Google Maps)
+            </a>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
     </section>
 
     <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
@@ -261,6 +384,28 @@ $onlineGatewayLabel = $onlineGateway === 'sepay' ? 'SePay' : 'MoMo';
         <div class="flex justify-between"><span class="text-slate-500">Mã giảm giá</span><strong><?= e($booking['promo_code'] ?: '—') ?></strong></div>
         <div class="flex justify-between"><span class="text-slate-500">Ngày tạo</span><strong class="text-xs"><?= format_date($booking['created_at']) ?></strong></div>
       </div>
+      <?php if (($booking['delivery_type'] ?? 'pickup') === 'delivery'): ?>
+        <div class="mx-6 mb-6 p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs space-y-1">
+            <p class="font-extrabold text-sky-900"><i class="fa-solid fa-location-dot mr-1.5"></i>Vị trí giao xe đã xác nhận (Hà Nội)</p>
+            <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+              <p class="text-sky-800">Tọa độ: <strong class="font-mono"><?= e((string)$booking['delivery_lat']) ?>, <?= e((string)$booking['delivery_lng']) ?></strong></p>
+              <?php if (!empty($booking['delivery_address'])): ?>
+                <p class="text-sky-700">Địa chỉ tham chiếu: <?= e($booking['delivery_address']) ?></p>
+              <?php endif; ?>
+            <?php else: ?>
+              <p class="text-amber-700 font-semibold">Đơn này chưa có tọa độ giao xe từ bản đồ.</p>
+            <?php endif; ?>
+          </div>
+          <?php if (!empty($booking['delivery_lat']) && !empty($booking['delivery_lng'])): ?>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=<?= rawurlencode((string)$booking['delivery_lat'] . ',' . (string)$booking['delivery_lng']) ?>"
+               target="_blank" rel="noopener noreferrer"
+               class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+              <i class="fa-solid fa-route"></i> Bắt đầu giao xe (Google Maps)
+            </a>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
     </section>
   </div>
 </div>

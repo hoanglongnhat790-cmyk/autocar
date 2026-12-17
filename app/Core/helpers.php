@@ -591,6 +591,19 @@ function status_badge(?string $status, bool $localized = false): string {
         . '<span class="w-1.5 h-1.5 rounded-full bg-' . $color . '-500"></span>' . e($label) . '</span>';
 }
 
+function refund_status_badge(?string $status): string {
+    $map = [
+        'pending'    => ['Chờ duyệt', 'amber'],
+        'approved'   => ['Đã duyệt', 'sky'],
+        'processing' => ['Đang hoàn tiền', 'violet'],
+        'completed'  => ['Hoàn tất', 'emerald'],
+        'rejected'   => ['Từ chối', 'rose'],
+    ];
+    [$label, $color] = $map[$status] ?? [(string)$status, 'slate'];
+    return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-' . $color . '-50 text-' . $color . '-700 border border-' . $color . '-200">'
+        . '<span class="w-1.5 h-1.5 rounded-full bg-' . $color . '-500"></span>' . e($label) . '</span>';
+}
+
 /** Badge trạng thái thuê chi tiết cho quản lý đội xe. */
 function rental_state_badge(string $state): string {
     $map = [

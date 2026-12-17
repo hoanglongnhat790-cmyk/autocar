@@ -95,12 +95,16 @@ class BookingModel {
             $sql = "INSERT INTO bookings
                     (booking_code, car_id, variant_id, variant_color, variant_plate_number,
                      customer_id, customer_name, customer_phone, driver_license,
-                     pickup_date, return_date, rental_days, delivery_type, promo_code, discount_amount,
+                     pickup_date, return_date, rental_days, delivery_type,
+                     delivery_lat, delivery_lng, delivery_address, delivery_confirmed,
+                     promo_code, discount_amount,
                      total_amount, notes, payment_method, payment_plan, face_verification_status, status)
                     VALUES
                     (:booking_code, :car_id, :variant_id, :variant_color, :variant_plate_number,
                      :customer_id, :customer_name, :customer_phone, :driver_license,
-                     :pickup_date, :return_date, :rental_days, :delivery_type, :promo_code, :discount_amount,
+                     :pickup_date, :return_date, :rental_days, :delivery_type,
+                     :delivery_lat, :delivery_lng, :delivery_address, :delivery_confirmed,
+                     :promo_code, :discount_amount,
                      :total_amount, :notes, :payment_method, :payment_plan, :face_verification_status, 'pending')";
             $stmt = $this->db->prepare($sql);
             $stmt->execute([
@@ -117,6 +121,10 @@ class BookingModel {
                 ':return_date' => $data['return_date'],
                 ':rental_days' => (int)$data['rental_days'],
                 ':delivery_type' => $data['delivery_type'] ?? 'pickup',
+                ':delivery_lat' => isset($data['delivery_lat']) ? (float)$data['delivery_lat'] : null,
+                ':delivery_lng' => isset($data['delivery_lng']) ? (float)$data['delivery_lng'] : null,
+                ':delivery_address' => $data['delivery_address'] ?? null,
+                ':delivery_confirmed' => !empty($data['delivery_confirmed']) ? 1 : 0,
                 ':promo_code' => $data['promo_code'] ?? '',
                 ':discount_amount' => (int)($data['discount_amount'] ?? 0),
                 ':total_amount' => (int)$data['total_amount'],

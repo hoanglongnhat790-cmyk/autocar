@@ -6,6 +6,7 @@ use App\Models\AccountModel;
 use App\Models\BookingModel;
 use App\Models\CarModel;
 use App\Models\CustomerModel;
+use App\Models\RefundModel;
 use App\Models\ReviewModel;
 
 class BookingController extends Controller {
@@ -92,6 +93,34 @@ class BookingController extends Controller {
         if ($pickupTs && $returnTs && ($returnTs - $pickupTs) > 60 * 86400) {
             $errors[] = 'Thời gian thuê tối đa là 60 ngày cho mỗi đơn.';
         }
+        $deliveryType = ($_POST['delivery_type'] ?? 'pickup') === 'delivery' ? 'delivery' : 'pickup';
+        $deliveryLat = null;
+        $deliveryLng = null;
+        $deliveryAddress = null;
+        $deliveryConfirmed = 0;
+
+        if ($deliveryType === 'delivery') {
+            $latRaw = trim((string)($_POST['delivery_lat'] ?? ''));
+            $lngRaw = trim((string)($_POST['delivery_lng'] ?? ''));
+            $confirmedFlag = ($_POST['delivery_confirmed'] ?? '') === '1';
+            if ($latRaw === '' || $lngRaw === '' || !is_numeric($latRaw) || !is_numeric($lngRaw)) {
+                $errors[] = 'Vui lòng chọn vị trí giao xe trên bản đồ.';
+            } else {
+                $deliveryLat = round((float)$latRaw, 7);
+                $deliveryLng = round((float)$lngRaw, 7);
+                if (!self::isHanoiCoordinate($deliveryLat, $deliveryLng)) {
+                    $errors[] = 'VietCar chỉ hỗ trợ giao xe trong khu vực Hà Nội. Vui lòng chọn lại vị trí thuộc Hà Nội.';
+                }
+            }
+            if (!$confirmedFlag) {
+                $errors[] = 'Vui lòng bấm xác nhận vị trí giao xe trên bản đồ trước khi đặt xe.';
+            } else {
+                $deliveryConfirmed = 1;
+            }
+            $addrRaw = trim((string)($_POST['delivery_address'] ?? ''));
+            $deliveryAddress = $addrRaw !== '' ? mb_substr($addrRaw, 0, 255, 'UTF-8') : null;
+        }
+
         if ($errors) {
             flash('error', implode(' ', $errors));
             $this->redirect('/car/detail?id=' . $carId);
@@ -102,7 +131,6 @@ class BookingController extends Controller {
         $days = max(1, (int)ceil(($returnTs - $pickupTs) / 86400));
         $baseTotal = (int)$car['price_per_day'] * $days;
         $insurance = 95000 * $days;
-        $deliveryType = ($_POST['delivery_type'] ?? 'pickup') === 'delivery' ? 'delivery' : 'pickup';
         $deliveryFee = $deliveryType === 'delivery' ? 100000 : 0;
         $promoCode = strtoupper(trim((string)($_POST['promo_code'] ?? '')));
         $discount = $promoCode !== '' ? $this->bookingModel->checkPromo($promoCode, $baseTotal) : 0;
@@ -138,7 +166,12 @@ class BookingController extends Controller {
                 'customer_name' => $customerName, 'customer_phone' => (string)$normalizedPhone,
                 'driver_license' => $driverLicense, 'pickup_date' => $pickup,
                 'return_date' => $return, 'rental_days' => $days,
-                'delivery_type' => $deliveryType, 'promo_code' => $promoCode,
+                'delivery_type' => $deliveryType,
+                'delivery_lat' => $deliveryLat,
+                'delivery_lng' => $deliveryLng,
+                'delivery_address' => $deliveryAddress,
+                'delivery_confirmed' => $deliveryConfirmed,
+                'promo_code' => $promoCode,
                 'discount_amount' => $discount, 'total_amount' => $totalAmount,
                 'payment_method' => $paymentMethod, 'payment_plan' => $paymentPlan,
                 'face_verification_status' => $skipFaceVerification ? 'skipped' : 'pending',
@@ -235,13 +268,43 @@ class BookingController extends Controller {
             $this->redirect('/bookings');
         }
 
+        $refundModel = new RefundModel();
+        $refundRequests = $refundModel->getByBooking($id);
+        $refundLogs = !empty($refundRequests) ? $refundModel->getLogs((int)$refundRequests[0]['id']) : [];
+
         $this->view('bookings/detail', [
             'title' => 'Chi tiết đơn #' . $booking['booking_code'] . ' - VietCar',
             'booking' => $booking,
             'logs' => $this->bookingModel->getStatusLogs($id),
             'inspection' => $this->bookingModel->getInspection($id),
             'review' => (new ReviewModel())->findByBooking($id),
+            'refundRequests' => $refundRequests,
+            'refundLogs' => $refundLogs,
+            'hasActiveRefund' => $refundModel->hasActiveOrCompletedForBooking($id),
         ]);
+    }
+
+    public function requestRefund(): void {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !verify_csrf($_POST['csrf_token'] ?? null)) {
+            flash('error', 'Phiên làm việc hết hạn, vui lòng thử lại.');
+            $this->redirect('/bookings');
+        }
+        $customerId = $this->currentCustomerId();
+        if ($customerId <= 0) {
+            flash('error', 'Vui lòng đăng nhập để gửi yêu cầu hoàn tiền.');
+            $this->redirect('/login?redirect=/bookings');
+        }
+        $bookingId = (int)($_POST['booking_id'] ?? 0);
+        $requestedAmount = (int)($_POST['requested_amount'] ?? 0);
+        $reason = trim((string)($_POST['reason'] ?? ''));
+
+        try {
+            (new RefundModel())->createRequest($bookingId, $customerId, $requestedAmount, $reason);
+            flash('success', 'Đã gửi yêu cầu hoàn tiền. Quản trị viên sẽ xem xét và phản hồi.');
+        } catch (\Throwable $e) {
+            flash('error', $e instanceof \RuntimeException ? $e->getMessage() : 'Không thể gửi yêu cầu hoàn tiền lúc này.');
+        }
+        $this->redirect('/bookings/detail?id=' . $bookingId);
     }
 
     public function submitReview(): void {
@@ -360,6 +423,10 @@ class BookingController extends Controller {
 
         flash('success', 'Đã lưu biên bản bàn giao.');
         $this->redirect('/admin/bookings/detail?id=' . $bookingId);
+    }
+
+    public static function isHanoiCoordinate(float $lat, float $lng): bool {
+        return $lat >= 20.53 && $lat <= 21.39 && $lng >= 105.28 && $lng <= 106.03;
     }
 
     private function currentCustomerId(): int {

@@ -1,0 +1,225 @@
+/* ==========================================================================
+   VietCar Liquid Glass UI Layer (Light & Dark Mode)
+   ========================================================================== */
+:root {
+  --lg-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.48));
+  --lg-surface-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(248, 250, 252, 0.62));
+  --lg-border: rgba(255, 255, 255, 0.72);
+  --lg-border-outer: rgba(15, 23, 42, 0.08);
+  --lg-highlight: rgba(255, 255, 255, 0.88);
+  --lg-shadow: 0 14px 38px rgba(15, 23, 42, 0.075), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --lg-shadow-hover: 0 22px 48px rgba(16, 185, 129, 0.13), 0 8px 20px rgba(15, 23, 42, 0.08);
+  --lg-blur: blur(22px) saturate(185%);
+}
+
+html[data-theme="dark"] {
+  --lg-surface: linear-gradient(145deg, rgba(17, 24, 39, 0.74), rgba(15, 23, 42, 0.52));
+  --lg-surface-strong: linear-gradient(145deg, rgba(20, 29, 47, 0.84), rgba(15, 23, 42, 0.66));
+  --lg-border: rgba(255, 255, 255, 0.13);
+  --lg-border-outer: rgba(255, 255, 255, 0.07);
+  --lg-highlight: rgba(255, 255, 255, 0.18);
+  --lg-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), 0 2px 10px rgba(0, 0, 0, 0.25);
+  --lg-shadow-hover: 0 24px 52px rgba(16, 185, 129, 0.18), 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+/* Ambient refractive backdrop so translucent glass panels show depth */
+body:not(.bg-slate-100) {
+  background:
+    radial-gradient(900px 520px at 8% -4%, rgba(16, 185, 129, 0.14), transparent 60%),
+    radial-gradient(760px 480px at 94% 6%, rgba(14, 165, 233, 0.12), transparent 58%),
+    radial-gradient(840px 520px at 50% 96%, rgba(52, 211, 153, 0.09), transparent 62%),
+    #f2f6f4 !important;
+  background-attachment: fixed !important;
+}
+
+html[data-theme="dark"] body:not(.bg-slate-100) {
+  background:
+    radial-gradient(920px 540px at 10% -4%, rgba(16, 185, 129, 0.18), transparent 60%),
+    radial-gradient(780px 500px at 92% 8%, rgba(56, 189, 248, 0.14), transparent 58%),
+    radial-gradient(820px 520px at 50% 96%, rgba(99, 102, 241, 0.11), transparent 62%),
+    #090f1d !important;
+  background-attachment: fixed !important;
+}
+
+/* Glass Header & Topbars */
+header.site-header,
+header.bg-white\/95,
+.lg\:pl-64 > header.sticky {
+  background: var(--lg-surface-strong) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+  border-bottom: 1px solid var(--lg-border) !important;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06), inset 0 -1px 0 var(--lg-border-outer) !important;
+}
+
+/* Glass Footer */
+footer.bg-white {
+  background: var(--lg-surface-strong) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+  border-top: 1px solid var(--lg-border) !important;
+}
+
+/* Primary Liquid Glass Cards & Panels */
+.car-card,
+.home-benefit,
+aside.bg-white.rounded-2xl,
+section.bg-white.rounded-2xl,
+div.bg-white.rounded-2xl,
+form.bg-white.rounded-2xl,
+.admin-panel {
+  position: relative;
+  background: var(--lg-surface) !important;
+  backdrop-filter: var(--lg-blur) !important;
+  -webkit-backdrop-filter: var(--lg-blur) !important;
+  border: 1px solid var(--lg-border) !important;
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 1.5px 0 var(--lg-highlight),
+    inset 0 -1px 0 var(--lg-border-outer) !important;
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease !important;
+}
+
+.car-card:hover,
+.home-benefit:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    var(--lg-shadow-hover),
+    inset 0 1.5px 0 var(--lg-highlight),
+    inset 0 -1px 0 var(--lg-border-outer) !important;
+}
+
+/* Specular pointer-tracking sheen layer */
+.lg-glass-sheen {
+  overflow: hidden;
+}
+
+.lg-glass-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--lg-x, 50%) var(--lg-y, 20%),
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0.1) 35%,
+    transparent 70%
+  );
+  transition: opacity 260ms ease;
+  z-index: 2;
+}
+
+html[data-theme="dark"] .lg-glass-sheen::after {
+  background: radial-gradient(
+    360px circle at var(--lg-x, 50%) var(--lg-y, 20%),
+    rgba(255, 255, 255, 0.14),
+    rgba(52, 211, 153, 0.06) 38%,
+    transparent 72%
+  );
+}
+
+.lg-glass-sheen:hover::after {
+  opacity: 1;
+}
+
+/* Keep interactive form controls & map containers crisp above sheen */
+.lg-glass-sheen > * {
+  position: relative;
+  z-index: 3;
+}
+
+/* Hero Banner Glass Pills & Search Bar */
+.home-hero__search {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(22px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+html[data-theme="dark"] .home-hero__search {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.home-hero__controls button,
+.home-hero__voice-select,
+.home-hero__scene-pill {
+  backdrop-filter: blur(16px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+/* Floating Support Pill */
+.support-float {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.86), rgba(5, 150, 105, 0.92)) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow:
+    0 14px 32px rgba(5, 150, 105, 0.34),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Glass Delivery Map & Face Verification Boxes */
+#delivery-map-panel {
+  background: linear-gradient(145deg, rgba(236, 253, 245, 0.72), rgba(255, 255, 255, 0.56)) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 8px 24px rgba(16, 185, 129, 0.08);
+}
+
+html[data-theme="dark"] #delivery-map-panel {
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.35), rgba(15, 23, 42, 0.6)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* Fallback if backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .car-card,
+  .home-benefit,
+  aside.bg-white.rounded-2xl,
+  section.bg-white.rounded-2xl,
+  div.bg-white.rounded-2xl,
+  form.bg-white.rounded-2xl,
+  .admin-panel {
+    background: rgba(255, 255, 255, 0.96) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-card,
+  .home-benefit,
+  .lg-glass-sheen::after {
+    transition: none !important;
+  }
+  .car-card:hover,
+  .home-benefit:hover {
+    transform: none !important;
+  }
+}
+
+@media print {
+  .car-card,
+  section.bg-white.rounded-2xl,
+  div.bg-white.rounded-2xl,
+  .admin-panel {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+  .lg-glass-sheen::after {
+    display: none !important;
+  }
+}

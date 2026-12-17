@@ -18,7 +18,7 @@ session_start();
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header('Permissions-Policy: camera=(self), microphone=(), geolocation=()');
+header('Permissions-Policy: camera=(self), microphone=(), geolocation=(self)');
 
 require_once __DIR__ . '/../app/Core/helpers.php';
 
@@ -63,6 +63,7 @@ use App\Controllers\AdminPromotionController;
 use App\Controllers\AdminCustomerController;
 use App\Controllers\AdminAccountController;
 use App\Controllers\AdminBookingController;
+use App\Controllers\AdminRefundController;
 use App\Controllers\AdminSupportController;
 use App\Controllers\PaymentController;
 use App\Controllers\LanguageController;
@@ -81,6 +82,7 @@ $router->get('/bookings', [BookingController::class, 'index']);
 $router->get('/bookings/detail', [BookingController::class, 'detail']);
 $router->post('/booking/review', [BookingController::class, 'submitReview']);
 $router->post('/booking/cancel', [BookingController::class, 'cancel']);
+$router->post('/booking/refund', [BookingController::class, 'requestRefund']);
 $router->get('/payment', [PaymentController::class, 'show']);
 $router->get('/payment/momo-return', [PaymentController::class, 'momoReturn']);
 $router->post('/api/payments/momo/ipn', [PaymentController::class, 'momoIpn']);
@@ -171,6 +173,11 @@ $router->post('/admin/bookings/status', [AdminBookingController::class, 'updateS
 $router->post('/admin/bookings/cash-balance', [AdminBookingController::class, 'recordCashBalance']);
 $router->post('/admin/bookings/archive', [AdminBookingController::class, 'archive']);
 $router->post('/admin/bookings/restore', [AdminBookingController::class, 'restore']);
+
+/* ---------- Admin: hoàn tiền ---------- */
+$router->get('/admin/refunds', [AdminRefundController::class, 'index']);
+$router->get('/admin/refunds/detail', [AdminRefundController::class, 'show']);
+$router->post('/admin/refunds/status', [AdminRefundController::class, 'updateStatus']);
 
 /* ---------- Admin: hỗ trợ khách hàng ---------- */
 $router->get('/admin/support', [AdminSupportController::class, 'index']);

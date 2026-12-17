@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="<?= base_url('css/style.css') ?>?v=<?= (int)filemtime(__DIR__ . '/../../../public/css/style.css') ?>" />
   <link rel="stylesheet" href="<?= base_url('css/theme.css') ?>" />
+  <link rel="stylesheet" href="<?= base_url('css/liquid-glass.css') ?>?v=<?= (int)filemtime(__DIR__ . '/../../../public/css/liquid-glass.css') ?>" />
   <link rel="stylesheet" href="<?= base_url('css/page-transitions.css') ?>" />
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
