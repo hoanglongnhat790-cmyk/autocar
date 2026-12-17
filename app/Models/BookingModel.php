@@ -155,7 +155,8 @@ class BookingModel {
 
     /** Danh sách đơn thuê của khách hàng đang đăng nhập. */
     public function getByCustomer(int $customerId, string $phone = ''): array {
-        $sql = "SELECT b.*, c.name AS car_name, c.image AS car_image, c.district AS car_district
+        $sql = "SELECT b.*, c.name AS car_name, c.image AS car_image, c.district AS car_district,
+                       (SELECT r.status FROM refund_requests r WHERE r.booking_id = b.id ORDER BY r.id DESC LIMIT 1) AS refund_status
                 FROM bookings b JOIN cars c ON b.car_id = c.id
                 WHERE b.customer_id = :cid ORDER BY b.id DESC";
         $stmt = $this->db->prepare($sql);

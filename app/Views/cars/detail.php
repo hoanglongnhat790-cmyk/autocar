@@ -282,8 +282,16 @@ $plateTypeLabels = [
             <span><strong><?= e(t('SePay — thanh toán toàn bộ')) ?></strong><br /><?= e(t('Chuyển khoản 100% tổng tiền qua mã QR.')) ?></span>
           </label>
           <label class="flex items-start gap-2 text-xs leading-relaxed text-slate-700">
-            <input type="radio" name="payment_choice" value="cash_deposit" class="mt-0.5 border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-            <span><strong><?= e(t('Tiền mặt — cọc 20% qua SePay')) ?></strong><br /><?= e(t('Cọc chuyển khoản; 80% còn lại trả tiền mặt khi nhận xe.')) ?></span>
+            <input type="radio" name="payment_choice" value="cash_pickup" class="mt-0.5 border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>
+              <strong><?= e(t('Tiền mặt khi nhận xe (Không cần cọc 20%)')) ?></strong><br />
+              <?php if (!empty($hasUploadedDocs)): ?>
+                <?= e(t('Bạn đã tải ảnh CCCD & GPLX nên được miễn đặt cọc, thanh toán 100% khi nhận xe.')) ?>
+              <?php else: ?>
+                <?= e(t('Chỉ cần tải ảnh CCCD & GPLX trong Hồ sơ để thanh toán 100% khi nhận xe, không cần cọc 20%.')) ?>
+                <a href="<?= base_url('/profile') ?>" class="font-bold text-emerald-700 underline ml-1"><?= e(t('Tải ngay')) ?></a>
+              <?php endif; ?>
+            </span>
           </label>
         </fieldset>
 
@@ -386,7 +394,7 @@ $plateTypeLabels = [
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1"><?= e(t('Hạng GPLX')) ?></label>
             <select name="license_class" class="w-full h-10 px-3 rounded-xl border border-slate-200">
-              <?php foreach (['' => 'Chọn hạng', 'B1' => 'B1', 'B2' => 'B2', 'C1' => 'C1', 'C2' => 'C2', 'D' => 'D', 'E' => 'E', 'IDP' => 'International Driving Permit'] as $k => $lbl): ?>
+              <?php foreach (['' => 'Chọn hạng', 'B' => 'Hạng B (Ô tô đến 8 chỗ)', 'B1' => 'Hạng B1 (Số tự động)', 'B2' => 'Hạng B2 (Số sàn & tự động)', 'C1' => 'Hạng C1', 'C' => 'Hạng C', 'D1' => 'Hạng D1', 'D2' => 'Hạng D2', 'D' => 'Hạng D', 'IDP' => 'Bằng lái quốc tế (IDP)'] as $k => $lbl): ?>
                 <option value="<?= e($k) ?>" <?= $prefillLicenseClass === $k ? 'selected' : '' ?>><?= e($lbl) ?></option>
               <?php endforeach; ?>
             </select>

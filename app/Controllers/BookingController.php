@@ -60,6 +60,12 @@ class BookingController extends Controller {
             str_starts_with($identityFront, 'private/customer_docs/')
             || str_starts_with($identityFront, 'uploads/customers/')
         ) && is_file(__DIR__ . '/../../storage/private/customer_docs/' . basename($identityFront));
+        $licenseFront = (string)($linkedCustomer['license_front'] ?? '');
+        $hasLocalLicenseFront = (
+            str_starts_with($licenseFront, 'private/customer_docs/')
+            || str_starts_with($licenseFront, 'uploads/customers/')
+        ) && is_file(__DIR__ . '/../../storage/private/customer_docs/' . basename($licenseFront));
+        $hasUploadedDocs = $hasLocalIdentityFront && $hasLocalLicenseFront;
 
         $customerName = trim((string)($_POST['customer_name'] ?? ''));
         $customerPhone = trim((string)($_POST['customer_phone'] ?? ''));
@@ -141,8 +147,12 @@ class BookingController extends Controller {
         $totalAmount = max(0, $baseTotal + $insurance + $deliveryFee - $discount);
 
         $paymentChoice = (string)($_POST['payment_choice'] ?? '');
-        if (!in_array($paymentChoice, ['online_deposit', 'online_full', 'momo_deposit', 'momo_full', 'cash_deposit'], true)) {
+        if (!in_array($paymentChoice, ['online_deposit', 'online_full', 'momo_deposit', 'momo_full', 'cash_deposit', 'cash_pickup'], true)) {
             flash('error', 'Vui lòng chọn phương thức thanh toán.');
+            $this->redirect('/car/detail?id=' . $carId);
+        }
+        if ($paymentChoice === 'cash_pickup' && !$hasUploadedDocs) {
+            flash('error', 'Vui lòng tải đầy đủ ảnh CCCD và GPLX trong hồ sơ để thanh toán khi nhận xe không cần cọc 20%.');
             $this->redirect('/car/detail?id=' . $carId);
         }
         $paymentProvider = strtolower(trim((string)env_value('PAYMENT_PROVIDER', 'momo')));
@@ -150,8 +160,9 @@ class BookingController extends Controller {
             flash('error', 'Cổng thanh toán hiện chưa được cấu hình.');
             $this->redirect('/car/detail?id=' . $carId);
         }
-        $paymentMethod = $paymentChoice === 'cash_deposit' ? 'cash' : $paymentProvider;
-        $paymentPlan = in_array($paymentChoice, ['online_full', 'momo_full'], true) ? 'full' : 'deposit';
+        $isCashPickupNoDeposit = $paymentChoice === 'cash_pickup';
+        $paymentMethod = in_array($paymentChoice, ['cash_deposit', 'cash_pickup'], true) ? 'cash' : $paymentProvider;
+        $paymentPlan = in_array($paymentChoice, ['online_full', 'momo_full', 'cash_pickup'], true) ? 'full' : 'deposit';
 
         try {
             $customerId = $this->syncCustomerFromBooking([
@@ -177,6 +188,10 @@ class BookingController extends Controller {
                 'face_verification_status' => $skipFaceVerification ? 'skipped' : 'pending',
                 'notes' => trim((string)($_POST['notes'] ?? ''))
             ]);
+            if ($isCashPickupNoDeposit) {
+                flash('success', "Đã gửi yêu cầu thuê xe. Mã đơn: #{$bookingCode}. Bạn đã có ảnh CCCD & GPLX nên thanh toán khi nhận xe, không cần cọc 20%.");
+                $this->redirect('/bookings');
+            }
             flash('success', "Đã gửi yêu cầu thuê xe. Mã đơn: #{$bookingCode}. Đơn đang chờ VietCar xác nhận.");
             $this->redirect('/payment?code=' . urlencode($bookingCode));
         } catch (\Throwable $e) {

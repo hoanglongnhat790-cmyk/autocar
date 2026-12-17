@@ -97,7 +97,7 @@ $accountStatus = $_SESSION['old_input']['account_status'] ?? ($account['status']
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1.5">Hạng bằng</label>
           <select name="license_class" class="w-full h-10 px-3 rounded-xl border border-slate-200 text-sm">
-            <?php foreach (['' => 'Chưa cập nhật', 'A1' => 'A1', 'A2' => 'A2', 'B1' => 'B1', 'B2' => 'B2', 'C1' => 'C1', 'C2' => 'C2', 'D' => 'D', 'E' => 'E'] as $key => $label): ?>
+            <?php foreach (['' => 'Chưa cập nhật', 'B' => 'Hạng B (Ô tô đến 8 chỗ)', 'B1' => 'Hạng B1 (Số tự động)', 'B2' => 'Hạng B2 (Số sàn & tự động)', 'C1' => 'Hạng C1', 'C' => 'Hạng C', 'D1' => 'Hạng D1', 'D2' => 'Hạng D2', 'D' => 'Hạng D', 'IDP' => 'Bằng lái quốc tế (IDP)'] as $key => $label): ?>
               <option value="<?= e($key) ?>" <?= $raw('license_class', '') === $key ? 'selected' : '' ?>><?= e($label) ?></option>
             <?php endforeach; ?>
           </select>

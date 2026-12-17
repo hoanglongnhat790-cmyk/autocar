@@ -549,11 +549,17 @@ html[data-theme="dark"] .map-city-btn:hover {
 }
 
 @media print {
+  #adminRail,
   #adminSidebar,
   #sidebarOverlay,
   body.bg-slate-100 header,
   .no-print {
     display: none !important;
+  }
+  .admin-glass-shell {
+    background: #ffffff !important;
+    border: 0 !important;
+    box-shadow: none !important;
   }
   body.bg-slate-100,
   body.bg-slate-100 main {
@@ -562,4 +568,194 @@ html[data-theme="dark"] .map-city-btn:hover {
   .lg\:pl-64 {
     padding-left: 0 !important;
   }
+}
+
+/* ==========================================================================
+   Porcelain Liquid Glass Admin Shell (Reference-matched)
+   ========================================================================== */
+body.admin-liquid-body {
+  background:
+    radial-gradient(900px 560px at 14% 8%, rgba(255, 255, 255, 0.85), transparent 62%),
+    radial-gradient(760px 520px at 88% 12%, rgba(214, 224, 232, 0.55), transparent 60%),
+    radial-gradient(840px 540px at 52% 94%, rgba(226, 232, 238, 0.6), transparent 62%),
+    #e7ebee !important;
+}
+
+.admin-glass-rail {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(242, 245, 247, 0.68)) !important;
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 18px 42px rgba(15, 23, 42, 0.08),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.admin-rail-btn {
+  color: #64748b;
+  transition: transform 220ms var(--admin-ease), background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
+}
+
+.admin-rail-btn:hover {
+  background: rgba(255, 255, 255, 0.72);
+  color: #0f172a;
+  transform: scale(1.06);
+}
+
+.admin-rail-btn.is-active {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow:
+    0 8px 18px rgba(15, 23, 42, 0.12),
+    0 0 0 4px rgba(255, 255, 255, 0.62);
+}
+
+.admin-glass-shell {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(244, 247, 249, 0.6)) !important;
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.08),
+    inset 0 2px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+}
+
+body.admin-liquid-body header.admin-glass-topbar {
+  background: rgba(255, 255, 255, 0.42) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.04) !important;
+}
+
+.admin-glass-search,
+.admin-glass-userpill {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 4px 14px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Override dark sidebar to bright frosted Liquid Glass inner sidebar */
+#adminSidebar.admin-glass-sidebar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(247, 249, 251, 0.48)) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.045),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95) !important;
+  width: 240px !important;
+  color: #334155 !important;
+}
+
+@media (max-width: 1023px) {
+  #adminSidebar.admin-glass-sidebar {
+    background: rgba(248, 250, 252, 0.95) !important;
+    width: 264px !important;
+  }
+}
+
+#adminSidebar.admin-glass-sidebar .admin-nav-group__title {
+  color: #94a3b8 !important;
+  opacity: 1;
+}
+
+#adminSidebar.admin-glass-sidebar .admin-nav-link {
+  color: #475569 !important;
+  border: 1px solid transparent;
+  border-radius: 14px !important;
+}
+
+#adminSidebar.admin-glass-sidebar .admin-nav-link::before {
+  display: none;
+}
+
+#adminSidebar.admin-glass-sidebar .admin-nav-link:hover {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  color: #0f172a !important;
+  transform: translateX(3px);
+}
+
+#adminSidebar.admin-glass-sidebar .admin-nav-link:hover .admin-nav-icon {
+  color: #0f172a !important;
+}
+
+#adminSidebar.admin-glass-sidebar .admin-nav-link.is-active {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: #ffffff !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  box-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 #ffffff !important;
+}
+
+#adminSidebar.admin-glass-sidebar .admin-nav-link.is-active .admin-nav-icon {
+  color: #0f172a !important;
+}
+
+/* Primary action buttons inside admin match dark slate pill (#14212b) */
+body.admin-liquid-body main .bg-emerald-600 {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+body.admin-liquid-body main .bg-emerald-600:hover {
+  background: linear-gradient(135deg, #334155 0%, #1e293b 100%) !important;
+}
+
+/* Dark mode support for Liquid Glass admin */
+html[data-theme="dark"] body.admin-liquid-body {
+  background:
+    radial-gradient(900px 540px at 12% 8%, rgba(30, 41, 59, 0.65), transparent 62%),
+    radial-gradient(760px 520px at 88% 12%, rgba(16, 185, 129, 0.12), transparent 60%),
+    #090e1a !important;
+}
+
+html[data-theme="dark"] .admin-glass-rail,
+html[data-theme="dark"] .admin-glass-shell,
+html[data-theme="dark"] #adminSidebar.admin-glass-sidebar {
+  background: linear-gradient(145deg, rgba(17, 24, 39, 0.78), rgba(15, 23, 42, 0.62)) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] body.admin-liquid-body header.admin-glass-topbar {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .admin-glass-search,
+html[data-theme="dark"] .admin-glass-userpill {
+  background: rgba(30, 41, 59, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="dark"] .admin-rail-btn {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .admin-rail-btn.is-active,
+html[data-theme="dark"] #adminSidebar.admin-glass-sidebar .admin-nav-link.is-active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+html[data-theme="dark"] #adminSidebar.admin-glass-sidebar .admin-nav-link {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] #adminSidebar.admin-glass-sidebar .admin-nav-link:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
 }

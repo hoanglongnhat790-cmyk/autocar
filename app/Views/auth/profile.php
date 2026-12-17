@@ -134,7 +134,7 @@ $avatarUrl = media_url($customer['avatar'] ?? '', 'https://placehold.co/200x200/
           <label class="block text-xs font-bold text-slate-600 mb-1.5"><?= e(t('Hạng bằng')) ?></label>
           <select name="license_class" class="w-full h-10 px-3 rounded-xl border border-slate-200">
             <?php $lc = $raw('license_class', ''); ?>
-            <?php foreach (['' => 'Chưa cập nhật', 'A1' => 'A1', 'A2' => 'A2', 'B1' => 'B1', 'B2' => 'B2', 'C1' => 'C1', 'C2' => 'C2', 'D' => 'D', 'E' => 'E', 'IDP' => 'International Driving Permit'] as $k => $lbl): ?>
+            <?php foreach (['' => 'Chưa cập nhật', 'B' => 'Hạng B (Ô tô đến 8 chỗ)', 'B1' => 'Hạng B1 (Số tự động)', 'B2' => 'Hạng B2 (Số sàn & tự động)', 'C1' => 'Hạng C1', 'C' => 'Hạng C', 'D1' => 'Hạng D1', 'D2' => 'Hạng D2', 'D' => 'Hạng D', 'IDP' => 'Bằng lái quốc tế (IDP)'] as $k => $lbl): ?>
               <option value="<?= e($k) ?>" <?= $lc === $k ? 'selected' : '' ?>><?= e(t($lbl)) ?></option>
             <?php endforeach; ?>
           </select>

@@ -72,6 +72,12 @@ class CarController extends Controller {
         $faceReferenceUrl = $hasPrivateIdentityFront
             ? customer_document_url($identityFront, (int)$loggedCustomer['id'])
             : '';
+        $licenseFront = (string)($loggedCustomer['license_front'] ?? '');
+        $hasPrivateLicenseFront = (
+            str_starts_with($licenseFront, 'private/customer_docs/')
+            || str_starts_with($licenseFront, 'uploads/customers/')
+        ) && is_file(__DIR__ . '/../../storage/private/customer_docs/' . basename($licenseFront));
+        $hasUploadedDocs = $hasPrivateIdentityFront && $hasPrivateLicenseFront;
         $favoriteCarIds = $customerId > 0 ? $this->favoriteModel->getFavoriteCarIds($customerId, [$id]) : [];
 
         $prefillPickup = is_string($_GET['pickup_date'] ?? null) ? trim($_GET['pickup_date']) : '';
@@ -82,6 +88,7 @@ class CarController extends Controller {
             'car'            => $car,
             'bookingUnavailable' => $bookingUnavailable,
             'faceReferenceUrl' => $faceReferenceUrl,
+            'hasUploadedDocs' => $hasUploadedDocs,
             'variants'       => $this->variantModel->getActiveByCar($id),
             'loggedCustomer' => $loggedCustomer,
             'isFavorite'     => in_array($id, $favoriteCarIds, true),

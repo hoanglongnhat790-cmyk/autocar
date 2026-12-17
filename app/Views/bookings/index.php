@@ -73,10 +73,13 @@
           <div class="flex items-center gap-4">
             <img src="<?= e(media_url($b['car_image'], 'https://placehold.co/900x600/0f766e/ffffff?text=VietCar')) ?>" class="w-24 h-20 rounded-xl object-cover shrink-0" />
             <div>
-              <div class="flex items-center gap-2 mb-1">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
                 <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-bold">#<?= e($b['booking_code']) ?></span>
                 <?= status_badge($b['status'], true) ?>
                 <?= status_badge($b['payment_status'] ?? 'unpaid', true) ?>
+                <?php if (!empty($b['refund_status'])): ?>
+                  <?= refund_status_badge($b['refund_status']) ?>
+                <?php endif; ?>
               </div>
               <h3 class="font-extrabold text-slate-900"><?= e($b['car_name']) ?></h3>
               <p class="text-xs text-slate-600 mt-0.5"><?= e(t('Phiên bản:')) ?> <strong><?= e(t($b['variant_color'] ?: '—')) ?></strong> • <?= e(t('Biển số:')) ?> <strong class="font-mono"><?= e($b['variant_plate_number'] ?: '—') ?></strong></p>
@@ -111,6 +114,15 @@
                 <?php if (($b['status'] ?? '') === 'completed' && !in_array((int)$b['id'], $reviewedBookingIds ?? [], true)): ?>
                   <a href="<?= base_url('/bookings/detail?id=' . (int)$b['id'] . '#review-form') ?>" class="px-3 py-1 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100">
                     <i class="fa-solid fa-star mr-1"></i><?= e(t('Đánh giá xe')) ?>
+                  </a>
+                <?php endif; ?>
+                <?php if (!empty($b['refund_status'])): ?>
+                  <a href="<?= base_url('/bookings/detail?id=' . (int)$b['id'] . '#refund-section') ?>" class="px-3 py-1 rounded-lg border border-sky-200 bg-sky-50 text-sky-700 text-xs font-semibold hover:bg-sky-100">
+                    <i class="fa-solid fa-rotate-left mr-1"></i><?= e(t('Theo dõi hoàn tiền')) ?>
+                  </a>
+                <?php elseif ((int)($b['paid_amount'] ?? 0) > 0 && in_array($b['payment_status'] ?? 'unpaid', ['deposit_paid', 'paid'], true)): ?>
+                  <a href="<?= base_url('/bookings/detail?id=' . (int)$b['id'] . '#refund-section') ?>" class="px-3 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-slate-100">
+                    <i class="fa-solid fa-rotate-left mr-1"></i><?= e(t('Yêu cầu hoàn tiền')) ?>
                   </a>
                 <?php endif; ?>
                 <?php if (($b['payment_status'] ?? 'unpaid') === 'unpaid' && in_array(strtolower((string)env_value('PAYMENT_PROVIDER', 'momo')), ['momo', 'sepay'], true)): ?>
