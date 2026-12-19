@@ -5,9 +5,6 @@
 --   mysql -uroot < database/vietcar.sql
 -- Tạo thêm xe mẫu mà không xóa dữ liệu: php database/seed_fleet.php
 -- ============================================================
-CREATE DATABASE IF NOT EXISTS vietcar_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE vietcar_db;
-
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 

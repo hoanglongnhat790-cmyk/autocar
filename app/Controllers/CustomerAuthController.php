@@ -77,6 +77,123 @@ class CustomerAuthController extends Controller {
         $this->redirect($redirectTo !== '' ? $redirectTo : '/profile');
     }
 
+    public function googleRedirect(): void {
+        $clientId = trim((string)env_value('GOOGLE_CLIENT_ID', ''));
+        $publicUrl = rtrim(trim((string)env_value('APP_PUBLIC_URL', '')), '/');
+        if ($publicUrl === '') {
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $publicUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        }
+        if ($clientId === '') {
+            flash('error', 'Chưa cấu hình GOOGLE_CLIENT_ID trong file .env.');
+            $this->redirect('/login');
+        }
+
+        $state = bin2hex(random_bytes(16));
+        $_SESSION['google_oauth_state'] = $state;
+        $params = http_build_query([
+            'client_id' => $clientId,
+            'redirect_uri' => $publicUrl . '/auth/google/callback',
+            'response_type' => 'code',
+            'scope' => 'openid email profile',
+            'state' => $state,
+            'prompt' => 'select_account',
+        ]);
+        header('Location: https://accounts.google.com/o/oauth2/v2/auth?' . $params);
+        exit;
+    }
+
+    public function googleCallback(): void {
+        $state = (string)($_GET['state'] ?? '');
+        $expectedState = (string)($_SESSION['google_oauth_state'] ?? '');
+        unset($_SESSION['google_oauth_state']);
+        if ($state === '' || $expectedState === '' || !hash_equals($expectedState, $state)) {
+            flash('error', 'Phiên đăng nhập Google không hợp lệ. Vui lòng thử lại.');
+            $this->redirect('/login');
+        }
+
+        $code = trim((string)($_GET['code'] ?? ''));
+        $clientId = trim((string)env_value('GOOGLE_CLIENT_ID', ''));
+        $clientSecret = trim((string)env_value('GOOGLE_CLIENT_SECRET', ''));
+        $publicUrl = rtrim(trim((string)env_value('APP_PUBLIC_URL', '')), '/');
+        if ($publicUrl === '') {
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $publicUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        }
+        if ($code === '' || $clientId === '' || $clientSecret === '') {
+            flash('error', 'Thiếu thông tin xác thực Google OAuth.');
+            $this->redirect('/login');
+        }
+
+        $ch = curl_init('https://oauth2.googleapis.com/token');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POSTFIELDS => http_build_query([
+                'code' => $code,
+                'client_id' => $clientId,
+                'client_secret' => $clientSecret,
+                'redirect_uri' => $publicUrl . '/auth/google/callback',
+                'grant_type' => 'authorization_code',
+            ]),
+        ]);
+        $tokenResp = curl_exec($ch);
+        curl_close($ch);
+        $tokenData = json_decode((string)$tokenResp, true);
+        $accessToken = (string)($tokenData['access_token'] ?? '');
+        if ($accessToken === '') {
+            flash('error', 'Không thể lấy token từ Google.');
+            $this->redirect('/login');
+        }
+
+        $ch = curl_init('https://www.googleapis.com/oauth2/v3/userinfo');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $accessToken],
+        ]);
+        $userResp = curl_exec($ch);
+        curl_close($ch);
+        $userData = json_decode((string)$userResp, true);
+        $email = strtolower(trim((string)($userData['email'] ?? '')));
+        $name = trim((string)($userData['name'] ?? $email));
+        if ($email === '') {
+            flash('error', 'Không lấy được email từ tài khoản Google.');
+            $this->redirect('/login');
+        }
+
+        $account = $this->accountModel->findForCustomerLogin($email);
+        if (!$account) {
+            $db = \App\Config\Database::getConnection();
+            $stmt = $db->prepare('INSERT INTO customers (full_name, phone, email) VALUES (?, ?, ?)');
+            $stmt->execute([$name, '', $email]);
+            $customerId = (int)$db->lastInsertId();
+            $accountId = $this->accountModel->create([
+                'customer_id' => $customerId,
+                'username' => $email,
+                'email' => $email,
+                'password_hash' => password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT),
+                'role' => 'customer',
+                'status' => 'active',
+            ]);
+            $account = $this->accountModel->findById($accountId);
+        }
+
+        if (!$account || $account['status'] !== 'active') {
+            flash('error', 'Tài khoản đang bị tạm khóa.');
+            $this->redirect('/login');
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['customer_account_id'] = (int)$account['id'];
+        $_SESSION['customer_id'] = !empty($account['customer_id']) ? (int)$account['customer_id'] : null;
+        $_SESSION['customer_username'] = $account['username'];
+        $_SESSION['customer_name'] = $account['customer_full_name'] ?? $name;
+        $this->accountModel->touchLogin((int)$account['id']);
+
+        flash('success', 'Chào mừng ' . $_SESSION['customer_name'] . ' đăng nhập bằng Google!');
+        $this->redirect('/profile');
+    }
+
     public function registerForm(): void {
         if (!empty($_SESSION['customer_account_id'])) {
             $this->redirect('/profile');

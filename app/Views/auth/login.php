@@ -63,6 +63,20 @@
       </button>
     </form>
 
+    <div class="mt-4">
+      <div class="relative flex py-2 items-center">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-3 text-xs font-semibold text-slate-400 uppercase"><?= e(t('Hoặc')) ?></span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+      <a href="<?= base_url('/auth/google') ?>" class="mt-2 w-full inline-flex items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition shadow-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+        </svg>
+        <?= e(t('Đăng nhập bằng Google')) ?>
+      </a>
+    </div>
+
     <div class="mt-3 text-right text-sm">
       <a href="<?= base_url('/forgot-password') ?>" class="font-semibold text-emerald-700 hover:underline"><?= e(t('Quên mật khẩu?')) ?></a>
     </div>

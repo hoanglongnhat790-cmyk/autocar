@@ -196,4 +196,30 @@ class AdminBookingController extends AdminBaseController {
         }
         $this->redirect($returnTo);
     }
+
+    public function delete(): void {
+        $this->requirePost();
+        $id = (int)($_POST['booking_id'] ?? 0);
+        $returnTo = trim((string)($_POST['return_to'] ?? ''));
+        if (!str_starts_with($returnTo, '/admin/')) {
+            $returnTo = '/admin/bookings';
+        }
+
+        if ($id > 0) {
+            try {
+                $stmt = \App\Config\Database::getConnection()->prepare('DELETE FROM bookings WHERE id = ?');
+                $stmt->execute([$id]);
+                if ($stmt->rowCount() > 0) {
+                    flash('success', 'Đã xóa đơn thuê vĩnh viễn.');
+                } else {
+                    flash('error', 'Không tìm thấy đơn thuê để xóa.');
+                }
+            } catch (\Throwable $e) {
+                flash('error', 'Không thể xóa đơn thuê này.');
+            }
+        } else {
+            flash('error', 'ID đơn thuê không hợp lệ.');
+        }
+        $this->redirect($returnTo);
+    }
 }

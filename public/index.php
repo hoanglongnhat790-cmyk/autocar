@@ -6,9 +6,12 @@ ini_set('session.use_strict_mode', '1');
 ini_set('session.cookie_httponly', '1');
 ini_set('session.cookie_samesite', 'Lax');
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$isAdminRoute = $requestPath === '/admin' || str_starts_with($requestPath, '/admin/');
+session_name($isAdminRoute ? 'VIETCAR_ADMIN_SESSID' : 'VIETCAR_SESSID');
 session_set_cookie_params([
     'lifetime' => 0,
-    'path' => '/',
+    'path' => $isAdminRoute ? '/admin' : '/',
     'secure' => $https,
     'httponly' => true,
     'samesite' => 'Lax'
@@ -86,6 +89,7 @@ $router->post('/booking/refund', [BookingController::class, 'requestRefund']);
 $router->get('/payment', [PaymentController::class, 'show']);
 $router->get('/payment/momo-return', [PaymentController::class, 'momoReturn']);
 $router->post('/api/payments/momo/ipn', [PaymentController::class, 'momoIpn']);
+$router->get('/api/payments/status', [PaymentController::class, 'status']);
 $router->post('/api/payments/sepay/webhook', [PaymentController::class, 'sepayWebhook']);
 $router->get('/admin/bookings/inspection', [BookingController::class, 'inspectionForm']);
 $router->post('/admin/bookings/inspection/save', [BookingController::class, 'saveInspection']);
@@ -173,6 +177,7 @@ $router->post('/admin/bookings/status', [AdminBookingController::class, 'updateS
 $router->post('/admin/bookings/cash-balance', [AdminBookingController::class, 'recordCashBalance']);
 $router->post('/admin/bookings/archive', [AdminBookingController::class, 'archive']);
 $router->post('/admin/bookings/restore', [AdminBookingController::class, 'restore']);
+$router->post('/admin/bookings/delete', [AdminBookingController::class, 'delete']);
 
 /* ---------- Admin: hoàn tiền ---------- */
 $router->get('/admin/refunds', [AdminRefundController::class, 'index']);

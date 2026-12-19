@@ -44,6 +44,17 @@ $cards = [
         'valueClass' => 'text-zinc-900',
         'href' => '#revenue-panel',
     ],
+    [
+        'label' => 'Doanh thu hôm nay',
+        'value' => format_vnd($stats['today_revenue'] ?? 0),
+        'unit' => '',
+        'sub' => 'Đơn hoàn thành trong ngày',
+        'icon' => 'fa-calendar-day',
+        'accent' => 'titanium',
+        'iconBg' => 'bg-emerald-100 text-emerald-700',
+        'valueClass' => 'text-emerald-700',
+        'href' => base_url('/admin/bookings'),
+    ],
 ];
 $maxRevenue = 1;
 foreach ($revenueMonths as $row) {

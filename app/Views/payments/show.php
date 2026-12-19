@@ -128,6 +128,30 @@ $paymentHeading = $language === 'en'
           <?= e(t('Sau khi thanh toán, VietCar chỉ xác nhận đơn khi nhận được IPN hợp lệ từ MoMo.')) ?>
         </p>
       <?php endif; ?>
+      <div class="mt-4 text-center">
+        <a href="/bookings" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">
+          <?= e(t('Hủy thanh toán')) ?>
+        </a>
+      </div>
     <?php endif; ?>
   </div>
 </div>
+<?php if ($isSepay && !$isFullyPaid && !$isDepositPaid): ?>
+<script>
+(function () {
+  var code = <?= json_encode((string)($booking['booking_code'] ?? '')) ?>;
+  if (!code) return;
+  var timer = setInterval(function () {
+    fetch('/api/payments/status?code=' + encodeURIComponent(code), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.paid) {
+          clearInterval(timer);
+          window.location.reload();
+        }
+      })
+      .catch(function () {});
+  }, 3000);
+})();
+</script>
+<?php endif; ?>

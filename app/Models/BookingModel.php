@@ -368,7 +368,7 @@ class BookingModel {
         $rows = $this->db->query("SELECT status, COUNT(*) AS total, COALESCE(SUM(total_amount), 0) AS amount
                                   FROM bookings GROUP BY status")->fetchAll();
         $result = [
-            'total' => 0, 'revenue' => 0,
+            'total' => 0, 'revenue' => 0, 'today_revenue' => 0,
             'pending' => 0, 'confirmed' => 0, 'in_rental' => 0,
             'completed' => 0, 'cancelled' => 0, 'rejected' => 0
         ];
@@ -379,6 +379,9 @@ class BookingModel {
                 $result['revenue'] += (int)$row['amount'];
             }
         }
+        $result['today_revenue'] = (int)$this->db->query(
+            "SELECT COALESCE(SUM(total_amount), 0) FROM bookings WHERE status = 'completed' AND DATE(created_at) = CURDATE()"
+        )->fetchColumn();
         return $result;
     }
 

@@ -15,7 +15,7 @@
 </div>
 
 <!-- Mini stats -->
-<div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+<div class="grid grid-cols-2 lg:grid-cols-6 gap-3 mb-6">
   <?php
   $miniStats = [
       ['Tổng đơn', $stats['total'], 'slate', 'fa-file-invoice'],
@@ -23,6 +23,7 @@
       ['Đã xác nhận', $stats['confirmed'], 'emerald', 'fa-circle-check'],
       ['Hoàn thành', $stats['completed'], 'sky', 'fa-flag-checkered'],
       ['Doanh thu', format_vnd($stats['revenue']), 'violet', 'fa-wallet'],
+      ['Doanh thu hôm nay', format_vnd($stats['today_revenue'] ?? 0), 'indigo', 'fa-calendar-day'],
   ];
   foreach ($miniStats as [$label, $value, $color, $icon]): ?>
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
@@ -183,6 +184,14 @@
                       </button>
                     </form>
                   <?php endif; ?>
+                  <form method="POST" action="<?= base_url('/admin/bookings/delete') ?>" data-confirm="Xóa vĩnh viễn đơn #<?= e($booking['booking_code']) ?>? Hành động này không thể hoàn tác!">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="booking_id" value="<?= (int)$booking['id'] ?>" />
+                    <input type="hidden" name="return_to" value="<?= e($returnTo) ?>" />
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 text-xs font-bold">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
                 </div>
               </td>
             </tr>

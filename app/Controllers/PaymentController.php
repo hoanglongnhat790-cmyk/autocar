@@ -118,6 +118,15 @@ class PaymentController extends Controller {
         ]);
     }
 
+    public function status(): void {
+        header('Content-Type: application/json; charset=utf-8');
+        $code = strtoupper(trim((string)($_GET['code'] ?? '')));
+        $booking = $code !== '' ? (new BookingModel())->findByCode($code) : null;
+        $status = $booking ? (string)($booking['payment_status'] ?? 'unpaid') : 'unpaid';
+        $paid = in_array($status, ['deposit_paid', 'paid'], true);
+        echo json_encode(['paid' => $paid, 'payment_status' => $status]);
+    }
+
     public function sepayWebhook(): void {
         header('Content-Type: application/json; charset=utf-8');
         $expectedKey = trim((string)env_value('SEPAY_WEBHOOK_API_KEY', ''));
@@ -146,7 +155,7 @@ class PaymentController extends Controller {
         $transactionId = trim((string)($payload['id'] ?? ''));
         $amount = filter_var($payload['transferAmount'] ?? null, FILTER_VALIDATE_INT);
         if ($configuredAccount === '' || !hash_equals($configuredAccount, $accountNumber)
-            || !preg_match('/VC-([A-Z0-9-]+)-XE([0-9]+)/i', $content, $matches)
+            || !preg_match('/VC[- ]?([A-Z0-9]+)[- ]?XE([0-9]+)/i', $content, $matches)
             || !ctype_digit($transactionId) || $amount === false || $amount <= 0) {
             http_response_code(200);
             echo json_encode(['success' => false]);
