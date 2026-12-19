@@ -313,6 +313,20 @@ class BookingController extends Controller {
         $requestedAmount = (int)($_POST['requested_amount'] ?? 0);
         $reason = trim((string)($_POST['reason'] ?? ''));
 
+        if (!empty($_FILES['qr_image']['tmp_name']) && (int)($_FILES['qr_image']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo((string)($_FILES['qr_image']['name'] ?? ''), PATHINFO_EXTENSION));
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) && (int)($_FILES['qr_image']['size'] ?? 0) <= 5 * 1024 * 1024) {
+                $uploadDir = __DIR__ . '/../../public/uploads/refunds';
+                if (!is_dir($uploadDir)) {
+                    @mkdir($uploadDir, 0775, true);
+                }
+                $fileName = 'refund_' . $bookingId . '_' . time() . '.' . $ext;
+                if (@move_uploaded_file($_FILES['qr_image']['tmp_name'], $uploadDir . '/' . $fileName)) {
+                    $reason .= "\n[QR nhận tiền: /uploads/refunds/" . $fileName . "]";
+                }
+            }
+        }
+
         try {
             (new RefundModel())->createRequest($bookingId, $customerId, $requestedAmount, $reason);
             flash('success', 'Đã gửi yêu cầu hoàn tiền. Quản trị viên sẽ xem xét và phản hồi.');

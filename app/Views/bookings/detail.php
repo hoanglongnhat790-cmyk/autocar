@@ -132,7 +132,7 @@ $remainingAmount = max(0, (int)$booking['total_amount'] - $paidAmount);
       <?php endif; ?>
 
       <?php if ($canSubmitRefund): ?>
-        <form method="POST" action="<?= base_url('/booking/refund') ?>" class="space-y-4 text-sm">
+        <form method="POST" action="<?= base_url('/booking/refund') ?>" enctype="multipart/form-data" class="space-y-4 text-sm">
           <?= csrf_field() ?>
           <input type="hidden" name="booking_id" value="<?= (int)$booking['id'] ?>" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -141,6 +141,12 @@ $remainingAmount = max(0, (int)$booking['total_amount'] - $paidAmount);
               <input type="number" name="requested_amount" required min="1000" max="<?= $paidAmount ?>" value="<?= $paidAmount ?>"
                      class="w-full h-10 px-3 rounded-xl border border-slate-200 font-bold" />
               <p class="text-[11px] text-slate-400 mt-1">Tối đa <?= format_vnd($paidAmount) ?></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Ảnh QR ngân hàng nhận tiền (tùy chọn)</label>
+              <input type="file" name="qr_image" accept="image/png,image/jpeg,image/webp"
+                     class="w-full h-10 px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200" />
+              <p class="text-[11px] text-slate-400 mt-1">PNG, JPG, WEBP (tối đa 5MB)</p>
             </div>
           </div>
           <div>
